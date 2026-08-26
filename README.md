@@ -35,6 +35,17 @@ Leave `DISCORD_GUILD_ID` **unset** in production so slash commands register
 globally. Set every variable for Preview too if you want preview deploys to work
 — they share the same database.
 
+`APP_URL` is the one variable you must revisit. Without it the app falls back to
+Vercel's generated production domain — so the moment you attach a custom domain,
+the OAuth `redirect_uri` still points at `<project>.vercel.app` and Discord
+rejects the login as a mismatch. Set `APP_URL` to the domain you actually serve
+from and redeploy; env changes only take effect on a new build. Verify what the
+app really sends with:
+
+```bash
+curl -s -o /dev/null -w '%{redirect_url}\n' https://<your-domain>/api/auth/discord/login
+```
+
 Migrations run automatically: the `vercel-build` script executes
 `scripts/migrate.mjs` before `next build`, so a deploy can never serve code
 against a schema that has not caught up. Because every environment points at the
