@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Set the table · The Traitors — Office Edition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: oklch(0.145 0.022 40); --surface: oklch(0.195 0.026 42); --surface-2: oklch(0.245 0.03 44);
+      --fg: oklch(0.94 0.02 78); --muted: oklch(0.63 0.03 58); --border: oklch(0.305 0.03 44);
+      --accent: oklch(0.50 0.17 25); --gold: oklch(0.78 0.125 80); --crimson: oklch(0.50 0.17 25); --slate: oklch(0.68 0.065 250);
+      --accent-soft: color-mix(in oklch, var(--accent) 18%, transparent);
+      --crimson-soft: color-mix(in oklch, var(--crimson) 22%, transparent);
+      --gold-soft: color-mix(in oklch, var(--gold) 16%, transparent);
+      --font-display: 'Cinzel','Iowan Old Style',Georgia,serif;
+      --font-serif: 'Cormorant Garamond','Iowan Old Style','Palatino',Georgia,serif;
+      --font-body: -apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
+      --font-mono: ui-monospace,'JetBrains Mono','SF Mono',Menlo,monospace;
+      --radius: 10px; --radius-lg: 16px;
+    }
+    *,*::before,*::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased;
+      background-image:
+        radial-gradient(900px 500px at 50% -12%, color-mix(in oklch, var(--gold) 13%, transparent), transparent 58%),
+        radial-gradient(720px 640px at 112% 16%, color-mix(in oklch, var(--accent) 22%, transparent), transparent 56%),
+        radial-gradient(720px 640px at -10% 20%, color-mix(in oklch, var(--accent) 18%, transparent), transparent 56%);
+      background-attachment: fixed; }
+    a { color: inherit; text-decoration: none; }
+    svg { display: block; }
+    .container { max-width: 1080px; margin-inline: auto; padding-inline: 32px; }
+    .eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); margin: 0; }
+
+    .masthead { padding: 22px 0; border-bottom: 1px solid var(--border); }
+    .masthead-in { display: flex; align-items: center; justify-content: space-between; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .seal { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
+      background: radial-gradient(circle at 35% 30%, color-mix(in oklch, var(--accent) 78%, black), color-mix(in oklch, var(--accent) 42%, black));
+      box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--gold) 50%, transparent); }
+    .seal svg { width: 15px; height: 15px; color: var(--gold); }
+    .brand b { font-family: var(--font-display); font-size: 15px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
+    .brand b em { color: var(--accent); font-style: normal; }
+    .back { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+    .back:hover { color: var(--fg); }
+
+    .wrap { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 60px; padding: clamp(40px,6vw,72px) 0 90px; align-items: start; }
+    @media (max-width: 900px) { .wrap { grid-template-columns: 1fr; gap: 40px; } }
+    h1 { font-family: var(--font-serif); font-weight: 600; font-size: clamp(42px,5.6vw,66px); line-height: 1; letter-spacing: -0.005em; margin: 14px 0 0; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lead { font-size: 17px; color: var(--muted); max-width: 42ch; margin: 20px 0 0; }
+    .steps { margin: 32px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+    .steps li { display: grid; grid-template-columns: 26px 1fr; gap: 14px; padding: 15px 0; border-top: 1px solid var(--border); }
+    .steps .n { font-family: var(--font-mono); font-size: 12px; color: var(--gold); padding-top: 2px; }
+    .steps b { font-weight: 600; } .steps p { margin: 3px 0 0; color: var(--muted); font-size: 13.5px; }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 28px; box-shadow: 0 24px 60px -34px rgba(0,0,0,.75); }
+    .card h2 { font-family: var(--font-serif); font-weight: 600; font-size: 26px; margin: 0 0 3px; }
+    .card .sub { color: var(--muted); font-size: 14px; margin: 0 0 22px; }
+    .field { display: flex; flex-direction: column; gap: 7px; margin-bottom: 18px; }
+    .field label { font-family: var(--font-mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+    .field label .req { color: var(--accent); }
+    .input { width: 100%; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); color: var(--fg); font: inherit; font-size: 15px; }
+    .input:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+    .seats-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
+    .seats-head .k { font-family: var(--font-mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+    .seats-head .c { font-family: var(--font-mono); font-size: 12px; color: var(--fg); }
+    .seat { display: flex; align-items: center; gap: 9px; margin-bottom: 9px; }
+    .seat .n { width: 26px; font-family: var(--font-mono); font-size: 12px; color: var(--muted); flex: none; text-align: right; }
+    .seat .input { flex: 1; }
+    .seat .rm { width: 40px; height: 42px; flex: none; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); color: var(--muted); cursor: pointer; font-size: 18px; }
+    .seat .rm:hover { border-color: var(--accent); color: var(--accent); background: var(--crimson-soft); }
+    .seat .rm:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+    .addseat { width: 100%; padding: 11px; border: 1px dashed var(--border); border-radius: var(--radius); background: transparent; color: var(--muted); font: inherit; font-size: 14px; cursor: pointer; margin-top: 4px; }
+    .addseat:hover { border-color: var(--gold); color: var(--gold); }
+
+    .deal { margin-top: 20px; border: 1px dashed var(--border); border-radius: var(--radius); padding: 16px; background: var(--bg); }
+    .deal-head { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 11px; }
+    .deal-bar { display: flex; height: 10px; border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+    .deal-bar .f { background: var(--gold); } .deal-bar .t { background: var(--accent); }
+    .deal-legend { display: flex; gap: 18px; margin-top: 12px; font-size: 13px; }
+    .deal-legend .k { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); }
+    .deal-legend .k::before { content: ''; width: 10px; height: 10px; border-radius: 3px; }
+    .deal-legend .f::before { background: var(--gold); } .deal-legend .t::before { background: var(--accent); }
+    .deal-legend b { font-family: var(--font-mono); color: var(--fg); }
+    .deal-note { margin-top: 10px; font-size: 12px; color: var(--muted); }
+    .warnmsg { display: none; margin-top: 12px; font-size: 13px; color: oklch(0.68 0.16 25); font-family: var(--font-mono); }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; width: 100%; padding: 15px 20px; border-radius: var(--radius); border: 1px solid transparent; font-size: 15px; font-weight: 600; font-family: var(--font-body); cursor: pointer; transition: background .15s ease; margin-top: 22px; }
+    .btn-primary { background: var(--accent); color: var(--fg); border-color: color-mix(in oklch, var(--gold) 30%, var(--accent)); }
+    .btn-primary:hover { background: oklch(0.42 0.17 25); }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .btn:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+    /* dagger motif — screen-blended, angled per surface */
+    body::before {
+      content:''; position: fixed; top: 50%; left: 50%;
+      width: min(58vh, 520px); height: min(96vh, 900px);
+      transform: translate(-50%,-50%) rotate(10deg) translateX(-250px);
+      background: url("ChatGPT-Image-Aug-26_-2026_-01_43_10-AM.png") center / contain no-repeat;
+      opacity: .15; mix-blend-mode: screen; pointer-events: none; z-index: 0;
+      -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
+      mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
+    }
+    .masthead, main { position: relative; z-index: 1; }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="container masthead-in">
+      <div class="brand">
+        <span class="seal" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l7 3v5c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6z"/></svg></span>
+        <b>The <em>Traitors</em> · Office</b>
+      </div>
+      <a class="back" href="landing.html">← Sign out</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="wrap">
+      <section data-od-id="setup-intro">
+        <p class="eyebrow">New game · host setup</p>
+        <h1>Set the <em>table.</em></h1>
+        <p class="lead">Name the game, put a real prize in the pot, and seat your players. The app deals the traitors at random — you never choose who betrays.</p>
+        <ol class="steps">
+          <li><span class="n">01</span><div><b>Seat everyone</b><p>Add one seat per player. Five minimum. They'll claim their name from the invite link.</p></div></li>
+          <li><span class="n">02</span><div><b>The app deals in secret</b><p>Traitors scale with the table: 1 under 8, 2 at 8–12, 3 at 13+. Only your console shows the truth.</p></div></li>
+          <li><span class="n">03</span><div><b>You take the console</b><p>Deal the roles and the control room opens — roster, phases, votes, the audience-tagged log.</p></div></li>
+        </ol>
+      </section>
+
+      <section data-od-id="setup-form">
+        <div class="card">
+          <h2>Create the game</h2>
+          <p class="sub">You can rename or withdraw anyone later from the console.</p>
+
+          <div class="field">
+            <label for="gameName">Game name <span class="req">*</span></label>
+            <input class="input" id="gameName" type="text" value="Fourth Floor Betrayal" placeholder="e.g. Q3 All-Hands Betrayal" autocomplete="off" />
+          </div>
+
+          <div class="two">
+            <div class="field">
+              <label for="hostName">Your name (host)</label>
+              <input class="input" id="hostName" type="text" value="Priya" placeholder="Shown as host" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="pot">Starting pot ($)</label>
+              <input class="input" id="pot" type="number" min="0" step="10" value="0" />
+            </div>
+          </div>
+
+          <div class="seats-head">
+            <span class="k">Players / seats</span>
+            <span class="c" id="seatCount">0 seats</span>
+          </div>
+          <div id="seats"></div>
+          <button type="button" class="addseat" id="addSeat">+ Add a seat</button>
+
+          <div class="deal" data-od-id="deal-preview">
+            <div class="deal-head"><span>The deal · at random</span><span id="dealRatio">— </span></div>
+            <div class="deal-bar" aria-hidden="true"><div class="f" id="barF" style="flex:1"></div><div class="t" id="barT" style="flex:0"></div></div>
+            <div class="deal-legend">
+              <span class="k f">Faithful <b id="fN">0</b></span>
+              <span class="k t">Traitors <b id="tN">0</b></span>
+            </div>
+            <p class="deal-note">Traitors win the moment they equal the faithful — sooner than most expect.</p>
+            <p class="warnmsg" id="warn">Add at least 5 named seats to deal.</p>
+          </div>
+
+          <button class="btn btn-primary" id="dealBtn">Deal the roles &amp; open my console →</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+  (function () {
+    var LS = 'traitors.host.console.v2';
+    var SAMPLE = ['Aarav Shah','Zoya Kapoor','Kabir Nair','Meera Iyer','Rohan Das','Ananya Rao','Vikram Sethi','Sara Menon','Dev Malhotra'];
+    var seats = SAMPLE.slice();
+
+    var seatsEl = document.getElementById('seats');
+    function traitorsFor(n) { if (n < 8) return 1; if (n <= 12) return 2; return 3; }
+
+    function renderSeats() {
+      seatsEl.innerHTML = seats.map(function (name, i) {
+        return '<div class="seat"><span class="n">'+(i+1)+'</span>'+
+          '<input class="input seatinput" type="text" value="'+name.replace(/"/g,'&quot;')+'" placeholder="Player name" data-i="'+i+'" />'+
+          '<button type="button" class="rm" data-rm="'+i+'" aria-label="Remove seat '+(i+1)+'">×</button></div>';
+      }).join('');
+      seatsEl.querySelectorAll('.seatinput').forEach(function (inp) {
+        inp.addEventListener('input', function () { seats[+inp.getAttribute('data-i')] = inp.value; preview(); });
+      });
+      seatsEl.querySelectorAll('[data-rm]').forEach(function (b) {
+        b.addEventListener('click', function () { seats.splice(+b.getAttribute('data-rm'), 1); renderSeats(); preview(); });
+      });
+    }
+
+    function named() { return seats.map(function (s){return s.trim();}).filter(Boolean); }
+    function preview() {
+      var n = named().length;
+      var t = n >= 5 ? traitorsFor(n) : 0, f = n - t;
+      document.getElementById('seatCount').textContent = n + (n === 1 ? ' seat' : ' seats');
+      document.getElementById('fN').textContent = n >= 5 ? f : 0;
+      document.getElementById('tN').textContent = t;
+      document.getElementById('barF').style.flex = n >= 5 ? f : 1;
+      document.getElementById('barT').style.flex = t;
+      document.getElementById('dealRatio').textContent = n >= 5 ? (t + (t===1?' traitor / ':' traitors / ') + f + ' faithful') : 'need 5+';
+      var ok = n >= 5;
+      document.getElementById('warn').style.display = ok ? 'none' : 'block';
+      document.getElementById('dealBtn').disabled = !ok;
+    }
+
+    document.getElementById('addSeat').addEventListener('click', function () { seats.push(''); renderSeats(); preview();
+      var last = seatsEl.querySelector('.seat:last-child .seatinput'); if (last) last.focus(); });
+
+    function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
+
+    document.getElementById('dealBtn').addEventListener('click', function () {
+      var names = named();
+      if (names.length < 5) return;
+      var game = document.getElementById('gameName').value.trim() || 'Untitled Game';
+      var pot = parseInt(document.getElementById('pot').value, 10) || 0;
+      var tCount = traitorsFor(names.length);
+
+      var idx = shuffle(names.map(function (_, i){ return i; }));
+      var traitorSet = {}; idx.slice(0, tCount).forEach(function (i){ traitorSet[i] = true; });
+
+      var players = names.map(function (nm, i) {
+        return { id: 'p' + (i + 1), name: nm, role: traitorSet[i] ? 'traitor' : 'faithful', status: 'alive', shield: false, voted: false };
+      });
+      var traitorNames = players.filter(function (p){ return p.role === 'traitor'; }).map(function (p){ return p.name; });
+
+      var state = {
+        game: game, round: 1, phaseIx: 0, pot: pot,
+        players: players,
+        log: [
+          { aud: 'traitors', t: (traitorNames.length>1 ? traitorNames.join(' & ')+' — you know each other now.' : traitorNames[0]+' — you carry it alone.'), m: 'Round 1 · Setup' },
+          { aud: 'host', t: 'Roles dealt at random: ' + traitorNames.join(', ') + (traitorNames.length>1?' are Traitors.':' is the Traitor.'), m: 'Round 1 · Setup' },
+          { aud: 'public', t: '“' + game + '” begins — ' + players.length + ' players take their seats.', m: 'Round 1 · Setup' }
+        ],
+        logFilter: 'all', revealDone: false, nightDone: false, won: null, discussion: null
+      };
+      try { localStorage.setItem(LS, JSON.stringify(state)); } catch (e) {}
+      window.location.href = 'host-console.html';
+    });
+
+    renderSeats(); preview();
+  })();
+  </script>
+</body>
+</html>

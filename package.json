@@ -1,0 +1,36 @@
+{
+  "name": "traitors",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "db:reset": "node test/reset.mjs && node test/migrate.mjs",
+    "discord:register": "node scripts/register-commands.mjs",
+    "test:e2e": "tsx --tsconfig test/tsconfig.json --import ./scripts/load-env.mjs test/e2e.ts",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "node scripts/migrate.mjs",
+    "db:studio": "drizzle-kit studio --port 4984",
+    "vercel-build": "node scripts/migrate.mjs && next build"
+  },
+  "dependencies": {
+    "drizzle-orm": "^0.45.2",
+    "next": "15.1.6",
+    "postgres": "3.4.5",
+    "react": "19.0.0",
+    "react-dom": "19.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.10.7",
+    "@types/react": "19.0.7",
+    "@types/react-dom": "19.0.3",
+    "drizzle-kit": "^0.31.10",
+    "tsx": "^4.23.12",
+    "typescript": "5.7.3"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "packageManager": "pnpm@10.0.0"
+}

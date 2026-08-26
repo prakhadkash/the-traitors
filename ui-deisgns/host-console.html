@@ -1,0 +1,774 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Host console · The Traitors — Office Edition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: oklch(0.145 0.022 40); --surface: oklch(0.195 0.026 42); --surface-2: oklch(0.245 0.03 44);
+      --fg: oklch(0.94 0.02 78); --muted: oklch(0.63 0.03 58); --border: oklch(0.305 0.03 44);
+      --accent: oklch(0.50 0.17 25); --gold: oklch(0.78 0.125 80); --crimson: oklch(0.50 0.17 25); --slate: oklch(0.68 0.065 250);
+      --accent-soft: color-mix(in oklch, var(--accent) 18%, transparent);
+      --crimson-soft: color-mix(in oklch, var(--crimson) 22%, transparent);
+      --gold-soft: color-mix(in oklch, var(--gold) 16%, transparent);
+      --slate-soft: color-mix(in oklch, var(--slate) 18%, transparent);
+      --font-display: 'Cinzel','Iowan Old Style',Georgia,serif;
+      --font-serif: 'Cormorant Garamond','Iowan Old Style','Palatino',Georgia,serif;
+      --font-body: -apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
+      --font-mono: ui-monospace,'JetBrains Mono','SF Mono',Menlo,monospace;
+      --radius: 10px; --radius-lg: 16px;
+    }
+    *,*::before,*::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased;
+      background-image:
+        radial-gradient(1100px 520px at 50% -14%, color-mix(in oklch, var(--gold) 10%, transparent), transparent 58%),
+        radial-gradient(760px 620px at 110% 12%, color-mix(in oklch, var(--accent) 16%, transparent), transparent 56%),
+        radial-gradient(760px 620px at -10% 16%, color-mix(in oklch, var(--accent) 13%, transparent), transparent 56%);
+      background-attachment: fixed; min-height: 100vh; }
+    a { color: inherit; text-decoration: none; }
+    svg { display: block; }
+    .mono { font-family: var(--font-mono); }
+    .eyebrow { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); margin: 0; }
+
+    /* topbar */
+    .topbar { position: sticky; top: 0; z-index: 20; border-bottom: 1px solid var(--border);
+      background: color-mix(in oklch, var(--bg) 86%, transparent); backdrop-filter: blur(14px); }
+    .topbar-in { max-width: 1360px; margin-inline: auto; padding: 14px 28px; display: flex; align-items: center; gap: 20px; }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .seal { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; flex: none;
+      background: radial-gradient(circle at 35% 30%, color-mix(in oklch, var(--accent) 78%, black), color-mix(in oklch, var(--accent) 42%, black));
+      box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--gold) 50%, transparent), 0 2px 8px rgba(0,0,0,.5); }
+    .seal svg { width: 16px; height: 16px; color: var(--gold); }
+    .brand b { font-family: var(--font-display); font-size: 14px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+    .brand span { display: block; font-size: 11px; color: var(--muted); font-family: var(--font-mono); letter-spacing: .04em; }
+    .top-spacer { flex: 1; }
+    .roundtag { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+    .roundtag b { color: var(--fg); }
+    .phasechip { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase;
+      padding: 7px 13px; border-radius: 999px; border: 1px solid var(--gold); color: var(--gold); background: var(--gold-soft); }
+    .phasechip .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 8px var(--gold); }
+    .hostlink { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 12px; color: var(--muted);
+      border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; background: var(--surface); }
+    .hostlink:hover { border-color: var(--gold); color: var(--fg); }
+    .hostlink.copied { border-color: var(--gold); color: var(--gold); }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 18px; border-radius: var(--radius); border: 1px solid transparent; font-size: 14px; font-weight: 600; font-family: var(--font-body); cursor: pointer; transition: background .15s ease, border-color .15s ease, transform .05s ease; }
+    .btn:active { transform: translateY(1px); }
+    .btn:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+    .btn-primary { background: var(--accent); color: var(--fg); border-color: color-mix(in oklch, var(--gold) 30%, var(--accent)); }
+    .btn-primary:hover { background: oklch(0.42 0.17 25); }
+    .btn-gold { background: var(--gold); color: oklch(0.24 0.04 60); border-color: var(--gold); }
+    .btn-gold:hover { background: color-mix(in oklch, var(--gold) 88%, white); }
+    .btn-ghost { background: transparent; color: var(--fg); border-color: var(--border); }
+    .btn-ghost:hover { background: var(--surface-2); border-color: color-mix(in oklch, var(--gold) 40%, var(--border)); }
+    .btn-sm { padding: 7px 12px; font-size: 12.5px; }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+
+    /* layout */
+    .wrap { max-width: 1360px; margin-inline: auto; padding: 26px 28px 80px; display: grid; grid-template-columns: 1.35fr 1fr; gap: 22px; align-items: start; }
+    @media (max-width: 1080px) { .wrap { grid-template-columns: 1fr; } }
+    .stack { display: flex; flex-direction: column; gap: 22px; }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: 0 20px 50px -34px rgba(0,0,0,.8); }
+    .card-h { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 18px 20px; border-bottom: 1px solid var(--border); }
+    .card-h h2 { font-family: var(--font-serif); font-weight: 600; font-size: 22px; margin: 0; letter-spacing: -0.005em; }
+    .card-h .sub { font-family: var(--font-mono); font-size: 11px; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
+    .card-b { padding: 18px 20px; }
+
+    /* roster */
+    .census { display: flex; gap: 16px; padding: 14px 20px; border-bottom: 1px solid var(--border); font-family: var(--font-mono); font-size: 12px; }
+    .census .c { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); }
+    .census .c b { color: var(--fg); font-size: 14px; }
+    .census .c::before { content: ''; width: 9px; height: 9px; border-radius: 2px; }
+    .census .c.faith::before { background: var(--gold); } .census .c.trait::before { background: var(--accent); }
+    .census .c.out::before { background: var(--muted); }
+    .roster { list-style: none; margin: 0; padding: 6px 0; }
+    .p { display: grid; grid-template-columns: 34px 1fr auto auto; gap: 12px; align-items: center; padding: 11px 20px; border-bottom: 1px solid color-mix(in oklch, var(--border) 55%, transparent); position: relative; }
+    .p:last-child { border-bottom: 0; }
+    .p:hover { background: color-mix(in oklch, var(--surface-2) 60%, transparent); }
+    .av { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-display); font-weight: 600; font-size: 14px; color: var(--fg);
+      background: var(--surface-2); border: 1px solid var(--border); }
+    .p.trait .av { border-color: color-mix(in oklch, var(--accent) 55%, var(--border)); color: var(--accent); }
+    .pname { display: flex; flex-direction: column; }
+    .pname b { font-weight: 600; font-size: 14.5px; }
+    .pname .meta { font-family: var(--font-mono); font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+    .p.dead { opacity: .58; }
+    .p.dead:hover { opacity: .8; }
+    .p.dead .pname b { text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: color-mix(in oklch, var(--accent) 60%, transparent); color: var(--muted); }
+    .p.dead .av { color: var(--muted); border-color: var(--border); background: color-mix(in oklch, var(--surface-2) 55%, transparent); }
+    .p.dead .pname .meta { color: var(--muted); }
+    .role { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; padding: 4px 9px; border-radius: 999px; border: 1px solid; white-space: nowrap; }
+    .role.faithful { color: var(--gold); border-color: color-mix(in oklch, var(--gold) 42%, var(--border)); background: var(--gold-soft); }
+    .role.traitor { color: var(--accent); border-color: color-mix(in oklch, var(--accent) 50%, var(--border)); background: var(--crimson-soft); }
+    .badges { display: inline-flex; align-items: center; gap: 6px; }
+    .shield { display: inline-flex; align-items: center; gap: 4px; color: var(--gold); font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; }
+    .shield svg { width: 14px; height: 14px; }
+    .vstate { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; }
+    .vstate.locked { color: var(--gold); background: var(--gold-soft); }
+    .vstate.waiting { color: var(--muted); border: 1px dashed var(--border); }
+    .statustag { font-family: var(--font-mono); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; }
+    .statustag.murdered { color: var(--accent); background: var(--crimson-soft); }
+    .statustag.banished { color: var(--muted); border: 1px solid var(--border); }
+    .statustag.withdrawn { color: var(--slate); background: var(--slate-soft); }
+    .kebab { width: 30px; height: 30px; border-radius: 8px; border: 1px solid transparent; background: transparent; color: var(--muted); cursor: pointer; display: grid; place-items: center; }
+    .kebab:hover { border-color: var(--border); color: var(--fg); background: var(--surface-2); }
+    .kebab:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+
+    /* override menu */
+    .menu { position: absolute; right: 18px; top: 48px; z-index: 15; width: 210px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 20px 44px -20px rgba(0,0,0,.8); padding: 6px; display: none; }
+    .menu.open { display: block; }
+    .menu button { display: flex; width: 100%; align-items: center; gap: 9px; padding: 9px 10px; background: transparent; border: 0; color: var(--fg); font: inherit; font-size: 13px; border-radius: 7px; cursor: pointer; text-align: left; }
+    .menu button:hover { background: color-mix(in oklch, var(--accent) 16%, transparent); }
+    .menu button.danger:hover { background: var(--crimson-soft); color: var(--accent); }
+    .menu .mlabel { font-family: var(--font-mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); padding: 8px 10px 4px; }
+
+    /* stage panel */
+    .stage-name { font-family: var(--font-serif); font-weight: 600; font-size: 30px; line-height: 1; margin: 0; }
+    .stage-idx { font-family: var(--font-mono); font-size: 11px; color: var(--gold); letter-spacing: .12em; }
+    .stage-what { color: var(--muted); font-size: 14px; margin: 12px 0 0; }
+    .stage-body { margin-top: 18px; display: flex; flex-direction: column; gap: 14px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-family: var(--font-mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+    .input, select.input { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); color: var(--fg); font: inherit; font-size: 14px; }
+    .input:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+    .row { display: flex; gap: 10px; align-items: flex-end; }
+    .row .field { flex: 1; }
+    .note { font-size: 13px; color: var(--muted); padding: 12px 14px; border: 1px dashed var(--border); border-radius: var(--radius); background: var(--bg); }
+    .note b { color: var(--fg); font-weight: 600; }
+
+    .potline { display: flex; align-items: baseline; justify-content: space-between; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); }
+    .potline .amt { font-family: var(--font-serif); font-weight: 600; font-size: 30px; color: var(--gold); }
+    .potline .lbl { font-family: var(--font-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+
+    /* vote progress */
+    .vp-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
+    .vp-count { font-family: var(--font-serif); font-weight: 600; font-size: 26px; }
+    .vp-count b { color: var(--gold); }
+    .vbar { height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; border: 1px solid var(--border); }
+    .vbar > i { display: block; height: 100%; background: var(--gold); transition: width .3s ease; }
+    .pending { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 7px; }
+    .pending .pill { font-family: var(--font-mono); font-size: 11px; padding: 5px 10px; border-radius: 999px; border: 1px dashed var(--border); color: var(--muted); }
+    .secret-note { display: flex; gap: 9px; margin-top: 14px; padding: 11px 13px; border-radius: var(--radius); background: var(--slate-soft); border: 1px solid color-mix(in oklch, var(--slate) 35%, var(--border)); font-size: 12.5px; color: var(--fg); }
+    .secret-note svg { width: 16px; height: 16px; color: var(--slate); flex: none; margin-top: 1px; }
+
+    /* tally */
+    .tally { display: flex; flex-direction: column; gap: 9px; margin-top: 4px; }
+    .tr { display: grid; grid-template-columns: 90px 1fr 30px; gap: 10px; align-items: center; font-size: 13px; }
+    .tr .tb { height: 22px; border-radius: 6px; background: var(--surface-2); overflow: hidden; border: 1px solid var(--border); }
+    .tr .tb > i { display: block; height: 100%; background: color-mix(in oklch, var(--accent) 70%, var(--surface-2)); }
+    .tr.top .tb > i { background: var(--accent); }
+    .tr .tn { font-family: var(--font-mono); font-size: 12px; text-align: right; color: var(--muted); }
+    .tr .who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* reveal / result banner */
+    .verdict { text-align: center; padding: 22px 18px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--bg); }
+    .verdict .k { font-family: var(--font-mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+    .verdict .who { font-family: var(--font-serif); font-weight: 600; font-size: 30px; margin: 8px 0 4px; }
+    .verdict .role-was { font-size: 14px; }
+    .verdict .role-was b.traitor { color: var(--accent); } .verdict .role-was b.faithful { color: var(--gold); }
+    .verdict.silent .who { color: var(--muted); }
+
+    /* audience log */
+    .logfilter { display: flex; gap: 6px; flex-wrap: wrap; }
+    .logfilter button { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: var(--muted); cursor: pointer; }
+    .logfilter button[aria-pressed="true"] { color: var(--fg); border-color: var(--fg); background: var(--fg-soft); }
+    .log { list-style: none; margin: 0; padding: 4px 0; max-height: 420px; overflow-y: auto; }
+    .le { display: grid; grid-template-columns: 96px 1fr; gap: 12px; padding: 11px 20px; border-bottom: 1px solid color-mix(in oklch, var(--border) 50%, transparent); }
+    .le:last-child { border-bottom: 0; }
+    .atag { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .09em; text-transform: uppercase; padding: 3px 7px; border-radius: 5px; align-self: start; text-align: center; border: 1px solid; }
+    .atag.public { color: var(--fg); border-color: color-mix(in oklch, var(--fg) 34%, var(--border)); }
+    .atag.traitors { color: var(--accent); border-color: color-mix(in oklch, var(--accent) 50%, var(--border)); background: var(--crimson-soft); }
+    .atag.host { color: var(--gold); border-color: color-mix(in oklch, var(--gold) 44%, var(--border)); background: var(--gold-soft); }
+    .atag.player { color: var(--slate); border-color: color-mix(in oklch, var(--slate) 44%, var(--border)); background: var(--slate-soft); }
+    .le .lx { font-size: 13.5px; }
+    .le .lx .lm { font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); margin-top: 3px; }
+    :root { --fg-soft: color-mix(in oklch, var(--fg) 8%, transparent); }
+
+    /* win banner */
+    .win { display: none; margin: 0 0 22px; padding: 20px 22px; border-radius: var(--radius-lg); border: 1px solid; text-align: center; }
+    .win.show { display: block; }
+    .win.faithful { border-color: color-mix(in oklch, var(--gold) 55%, var(--border)); background: var(--gold-soft); }
+    .win.traitors { border-color: color-mix(in oklch, var(--accent) 55%, var(--border)); background: var(--crimson-soft); }
+    .win h2 { font-family: var(--font-serif); font-weight: 600; font-size: 30px; margin: 0 0 4px; }
+    .win.faithful h2 { color: var(--gold); } .win.traitors h2 { color: var(--accent); }
+    .win p { margin: 0; color: var(--fg); font-size: 14px; }
+
+    .backlink { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+    .backlink:hover { color: var(--fg); }
+    /* dagger motif — screen-blended, angled per surface */
+    body::before {
+      content:''; position: fixed; top: 50%; left: 50%;
+      width: min(54vh, 480px); height: min(94vh, 860px);
+      transform: translate(-50%,-50%) rotate(26deg) translateX(380px);
+      background: url("ChatGPT-Image-Aug-26_-2026_-01_43_10-AM.png") center / contain no-repeat;
+      opacity: .10; mix-blend-mode: screen; pointer-events: none; z-index: 0;
+      -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
+      mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
+    }
+    .wrap { position: relative; z-index: 1; }
+  </style>
+</head>
+<body>
+  <header class="topbar" data-od-id="topbar">
+    <div class="topbar-in">
+      <div class="brand">
+        <span class="seal" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l7 3v5c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6z"/></svg></span>
+        <div><b>The Traitors</b><span id="gameName">Fourth Floor Betrayal · Host</span></div>
+      </div>
+      <div class="top-spacer"></div>
+      <span class="roundtag">Round <b id="roundN">1</b></span>
+      <span class="phasechip" id="phaseChip"><span class="dot"></span><span id="phaseName">Mission</span></span>
+      <button class="hostlink" id="copyLink" title="Copy your private host link">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/></svg>
+        <span id="copyText">Copy host link</span>
+      </button>
+      <button class="btn btn-primary" id="advanceBtn">Advance phase →</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- LEFT: roster -->
+    <section class="card" data-od-id="roster">
+      <div class="card-h">
+        <h2>The round table</h2>
+        <span class="sub">True roles · host only</span>
+      </div>
+      <div class="census" id="census"></div>
+      <ul class="roster" id="rosterList"></ul>
+    </section>
+
+    <!-- RIGHT: stage + pot + vote + log -->
+    <div class="stack">
+      <div class="win" id="winBanner" role="status" aria-live="polite">
+        <h2 id="winTitle"></h2>
+        <p id="winSub"></p>
+      </div>
+
+      <section class="card" data-od-id="stage">
+        <div class="card-h">
+          <div>
+            <p class="stage-idx" id="stageIdx">PHASE 1 / 5</p>
+            <h2 class="stage-name" id="stageName" style="margin-top:2px">Mission</h2>
+          </div>
+          <span class="sub" id="stageAud">Host advances manually</span>
+        </div>
+        <div class="card-b">
+          <p class="stage-what" id="stageWhat"></p>
+          <div class="stage-body" id="stageBody"></div>
+        </div>
+      </section>
+
+      <section class="card" data-od-id="pot">
+        <div class="card-b" style="display:flex;flex-direction:column;gap:12px">
+          <div class="potline">
+            <div><div class="lbl">The pot</div><div style="font-size:12px;color:var(--muted);margin-top:3px">Real prize · lunch budget</div></div>
+            <div class="amt" id="potAmt">$0</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" data-od-id="event-log">
+        <div class="card-h">
+          <h2>Event log</h2>
+          <div class="logfilter" id="logFilter">
+            <button data-f="all" aria-pressed="true">All</button>
+            <button data-f="public" aria-pressed="false">Public</button>
+            <button data-f="traitors" aria-pressed="false">Traitors</button>
+            <button data-f="host" aria-pressed="false">Host</button>
+            <button data-f="player" aria-pressed="false">One player</button>
+          </div>
+        </div>
+        <ul class="log" id="logList"></ul>
+      </section>
+
+      <div style="text-align:center"><a class="backlink" href="index.html">← Prototype map</a></div>
+    </div>
+  </main>
+
+  <script>
+  (function () {
+    var PHASES = [
+      { key: 'MISSION',     name: 'Mission',     what: 'The group runs a real-world task. Record what it added to the pot, then award the shield to one player — only they will know they hold it.' },
+      { key: 'DISCUSSION',  name: 'Discussion',  what: 'Deliberate dead air. People argue at their desks. The app does nothing here — advance when the room is ready.' },
+      { key: 'ROUND_TABLE', name: 'Round table', what: 'Every alive player casts one banishment vote. Votes lock on submit. You see only who has voted — never the tally, never the choice.' },
+      { key: 'REVEAL',      name: 'Reveal',      what: 'Open the tally. The top-voted player is banished and their true role is revealed to everyone. A tie is yours to break by hand.' },
+      { key: 'NIGHT',       name: 'Night',       what: 'The traitors secretly choose someone to murder. If the target holds the shield, it silently fails — and no one is told why.' }
+    ];
+
+    var LS = 'traitors.host.console.v2';
+    var state = load() || {
+      game: 'Fourth Floor Betrayal',
+      round: 2,
+      phaseIx: 0,
+      pot: 300,
+      players: [
+        { id: 'p1', name: 'Aarav Shah',    role: 'traitor',  status: 'alive',    shield: false, voted: false },
+        { id: 'p2', name: 'Zoya Kapoor',   role: 'faithful', status: 'alive',    shield: true,  voted: false },
+        { id: 'p3', name: 'Kabir Nair',    role: 'faithful', status: 'alive',    shield: false, voted: false },
+        { id: 'p4', name: 'Meera Iyer',    role: 'traitor',  status: 'alive',    shield: false, voted: false },
+        { id: 'p5', name: 'Rohan Das',     role: 'faithful', status: 'banished', shield: false, voted: false },
+        { id: 'p6', name: 'Ananya Rao',    role: 'faithful', status: 'alive',    shield: false, voted: false },
+        { id: 'p7', name: 'Vikram Sethi',  role: 'faithful', status: 'alive',    shield: false, voted: false },
+        { id: 'p8', name: 'Sara Menon',    role: 'faithful', status: 'murdered', shield: false, voted: false },
+        { id: 'p9', name: 'Dev Malhotra',  role: 'faithful', status: 'alive',    shield: false, voted: false }
+      ],
+      log: [
+        { aud: 'public',   t: 'Sara Menon was murdered in the night. Her role was FAITHFUL.', m: 'Round 1 · Night' },
+        { aud: 'traitors', t: 'You moved against Sara Menon. It landed.', m: 'Round 1 · Night' },
+        { aud: 'public',   t: 'Round 1 reckoning: Rohan Das is banished. His role was FAITHFUL.', m: 'Round 1 · Reveal' },
+        { aud: 'host',     t: 'A costly round — both losses were faithful. The traitors are unscathed.', m: 'Round 1 · Reveal' },
+        { aud: 'player',   t: 'Zoya Kapoor was handed the shield this mission. She alone was told.', m: 'Round 1 · Mission' },
+        { aud: 'public',   t: 'Fourth Floor Betrayal begins — nine players take their seats.', m: 'Round 1 · Setup' },
+        { aud: 'host',     t: 'Roles dealt at random: Aarav Shah and Meera Iyer are Traitors.', m: 'Round 1 · Setup' },
+        { aud: 'traitors', t: 'You two know each other now. Nobody else does.', m: 'Round 1 · Setup' }
+      ],
+      logFilter: 'all',
+      revealDone: false,
+      nightDone: false,
+      won: null
+    };
+
+    function save() { try { localStorage.setItem(LS, JSON.stringify(state)); } catch (e) {} }
+    function load() { try { return JSON.parse(localStorage.getItem(LS)); } catch (e) { return null; } }
+
+    // helpers
+    function alive() { return state.players.filter(function (p) { return p.status === 'alive'; }); }
+    function byId(id) { return state.players.filter(function (p) { return p.id === id; })[0]; }
+    function traitorsAlive() { return alive().filter(function (p) { return p.role === 'traitor'; }); }
+    function faithfulAlive() { return alive().filter(function (p) { return p.role === 'faithful'; }); }
+    function initials(n) { return n.split(' ').map(function (w) { return w[0]; }).slice(0, 2).join('').toUpperCase(); }
+    function phase() { return PHASES[state.phaseIx]; }
+    function logEvent(aud, t) { state.log.unshift({ aud: aud, t: t, m: 'Round ' + state.round + ' · ' + phase().name }); }
+
+    var SHIELD_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3l7 3v5c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6z"/></svg>';
+
+    /* ---------- RENDER ---------- */
+    function renderTop() {
+      document.getElementById('gameName').textContent = state.game + ' · Host';
+      document.getElementById('roundN').textContent = state.round;
+      document.getElementById('phaseName').textContent = phase().name;
+      document.getElementById('potAmt').textContent = '$' + state.pot;
+      document.getElementById('advanceBtn').disabled = !!state.won;
+    }
+
+    function renderCensus() {
+      var t = traitorsAlive().length, f = faithfulAlive().length;
+      var out = state.players.length - alive().length;
+      document.getElementById('census').innerHTML =
+        '<span class="c faith"><b>' + f + '</b> Faithful</span>' +
+        '<span class="c trait"><b>' + t + '</b> Traitors</span>' +
+        '<span class="c out"><b>' + out + '</b> Out</span>';
+    }
+
+    function renderRoster() {
+      var ul = document.getElementById('rosterList');
+      var showVote = phase().key === 'ROUND_TABLE';
+      ul.innerHTML = state.players.map(function (p) {
+        var dead = p.status !== 'alive';
+        var cls = 'p' + (p.role === 'traitor' ? ' trait' : '') + (dead ? ' dead' : '');
+        var right;
+        if (dead) {
+          right = '<span class="statustag ' + p.status + '">' + p.status + '</span>';
+        } else if (showVote) {
+          right = '<span class="vstate ' + (p.voted ? 'locked' : 'waiting') + '">' + (p.voted ? 'Vote locked' : 'Waiting') + '</span>';
+        } else {
+          right = '<span class="role ' + p.role + '">' + p.role + '</span>';
+        }
+        var shield = p.shield && !dead ? '<span class="shield">' + SHIELD_SVG + ' Shield</span>' : '';
+        var meta = dead ? p.status.charAt(0).toUpperCase() + p.status.slice(1) : (p.role === 'traitor' ? 'Knows the other traitor' : 'Believes everyone');
+        return '<li class="' + cls + '" data-id="' + p.id + '">' +
+            '<span class="av">' + initials(p.name) + '</span>' +
+            '<span class="pname"><b>' + p.name + '</b><span class="meta">' + (shield ? shield : meta) + '</span></span>' +
+            '<span class="badges">' + right + '</span>' +
+            '<button class="kebab" data-menu="' + p.id + '" aria-label="Override ' + p.name + '">' +
+              '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg>' +
+            '</button>' +
+            renderMenu(p) +
+          '</li>';
+      }).join('');
+    }
+
+    function renderMenu(p) {
+      var items = '<div class="mlabel">Override · ' + p.name + '</div>';
+      if (p.status === 'alive') {
+        items += '<button data-act="withdraw" data-id="' + p.id + '" class="danger">Withdraw from game</button>';
+        if (p.role === 'faithful') items += '<button data-act="recruit" data-id="' + p.id + '">Recruit into traitors</button>';
+        if (!p.shield) items += '<button data-act="shield" data-id="' + p.id + '">Grant the shield</button>';
+        else items += '<button data-act="unshield" data-id="' + p.id + '">Remove the shield</button>';
+      } else {
+        items += '<button data-act="revive" data-id="' + p.id + '">Revive into game</button>';
+      }
+      return '<div class="menu" id="menu-' + p.id + '">' + items + '</div>';
+    }
+
+    function renderStage() {
+      var ph = phase();
+      document.getElementById('stageIdx').textContent = 'PHASE ' + (state.phaseIx + 1) + ' / 5';
+      document.getElementById('stageName').textContent = ph.name;
+      document.getElementById('stageWhat').textContent = ph.what;
+      var aud = { MISSION: 'Shield stays secret', DISCUSSION: 'App is silent', ROUND_TABLE: 'Tally hidden from all', REVEAL: 'Public reckoning', NIGHT: 'Traitors only' };
+      document.getElementById('stageAud').textContent = aud[ph.key];
+      var body = document.getElementById('stageBody');
+      body.innerHTML = '';
+      if (ph.key === 'MISSION') body.appendChild(stageMission());
+      else if (ph.key === 'DISCUSSION') body.appendChild(stageDiscussion());
+      else if (ph.key === 'ROUND_TABLE') body.appendChild(stageRoundTable());
+      else if (ph.key === 'REVEAL') body.appendChild(stageReveal());
+      else if (ph.key === 'NIGHT') body.appendChild(stageNight());
+    }
+
+    function el(html) { var d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstChild; }
+
+    function stageMission() {
+      var opts = alive().map(function (p) { return '<option value="' + p.id + '"' + (p.shield ? ' selected' : '') + '>' + p.name + '</option>'; }).join('');
+      var node = el(
+        '<div>' +
+          '<div class="row">' +
+            '<div class="field"><label for="potAdd">Add to the pot ($)</label><input class="input" id="potAdd" type="number" min="0" step="10" value="60"></div>' +
+            '<button class="btn btn-gold" id="addPot">Add to pot</button>' +
+          '</div>' +
+          '<div class="row" style="margin-top:14px">' +
+            '<div class="field"><label for="shieldSel">Award the shield to</label><select class="input" id="shieldSel">' + opts + '</select></div>' +
+            '<button class="btn btn-ghost" id="awardShield">Award shield</button>' +
+          '</div>' +
+          '<div class="note" style="margin-top:14px">The group is told a shield <b>exists</b> — only the holder is told they hold it. Granting it moves it silently.</div>' +
+        '</div>'
+      );
+      node.querySelector('#addPot').addEventListener('click', function () {
+        var v = parseInt(node.querySelector('#potAdd').value, 10) || 0;
+        if (v <= 0) return;
+        state.pot += v; logEvent('public', 'The mission added $' + v + ' to the pot — now $' + state.pot + '.');
+        commit();
+      });
+      node.querySelector('#awardShield').addEventListener('click', function () {
+        var id = node.querySelector('#shieldSel').value;
+        state.players.forEach(function (p) { p.shield = false; });
+        var p = byId(id); p.shield = true;
+        logEvent('player', p.name + ' was handed the shield. They alone were told.');
+        logEvent('public', 'A shield was awarded this mission. Its holder stays secret.');
+        commit();
+      });
+      return node;
+    }
+
+    function stageDiscussion() {
+      var d = state.discussion;
+      if (d) {
+        var live = d.endsAt > Date.now();
+        var node = el(
+          '<div>' +
+            '<div class="note" style="text-align:center">' +
+              '<div id="discState" style="font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)">' + (live ? 'Discussion timer running' : "Time's up — advance when ready") + '</div>' +
+              '<div id="discCountdown" style="font-family:var(--font-serif);font-weight:600;font-size:48px;color:var(--gold);line-height:1;margin:8px 0">' + fmt(d.endsAt - Date.now()) + '</div>' +
+              '<div style="font-family:var(--font-mono);font-size:11px;color:var(--muted)">Players see this same countdown on their phones</div>' +
+            '</div>' +
+            '<div class="row" style="margin-top:12px;gap:8px">' +
+              '<button class="btn btn-ghost btn-sm" id="addMin">+1 minute</button>' +
+              '<button class="btn btn-ghost btn-sm" id="clearTimer">Clear timer</button>' +
+            '</div>' +
+            '<div class="note" style="margin-top:12px">Deliberate dead air, by design. The timer is only a nudge — <b>the game moves when you advance</b>, never on the clock.</div>' +
+          '</div>'
+        );
+        node.querySelector('#addMin').addEventListener('click', function () { state.discussion.endsAt += 60000; logEvent('public', 'Discussion extended by one minute.'); commit(); });
+        node.querySelector('#clearTimer').addEventListener('click', function () { state.discussion = null; logEvent('host', 'Discussion timer cleared.'); commit(); });
+        return node;
+      }
+      var setup = el(
+        '<div>' +
+          '<div class="row"><div class="field"><label for="discMin">Discussion timer (minutes)</label><input class="input" id="discMin" type="number" min="1" max="60" value="5"></div>' +
+            '<button class="btn btn-gold" id="startTimer">Start timer</button></div>' +
+          '<div class="row" style="gap:8px;margin-top:10px">' +
+            '<button class="btn btn-ghost btn-sm" data-min="3">3 min</button>' +
+            '<button class="btn btn-ghost btn-sm" data-min="5">5 min</button>' +
+            '<button class="btn btn-ghost btn-sm" data-min="10">10 min</button>' +
+          '</div>' +
+          '<div class="note" style="margin-top:12px">Optional. Start a countdown players can watch on their phones. When talk runs its course, hit <b>Advance phase</b> — the clock never advances the game for you.</div>' +
+        '</div>'
+      );
+      function start(mins) { mins = Math.max(1, mins); state.discussion = { endsAt: Date.now() + mins * 60000, mins: mins }; logEvent('public', 'Discussion begins — ' + mins + ' minutes on the clock.'); commit(); }
+      setup.querySelector('#startTimer').addEventListener('click', function () { start(parseInt(setup.querySelector('#discMin').value, 10) || 5); });
+      setup.querySelectorAll('[data-min]').forEach(function (b) { b.addEventListener('click', function () { start(+b.getAttribute('data-min')); }); });
+      return setup;
+    }
+    function fmt(ms) { ms = Math.max(0, ms); var s = Math.round(ms / 1000), m = Math.floor(s / 60), r = s % 60; return m + ':' + (r < 10 ? '0' : '') + r; }
+
+    function stageRoundTable() {
+      var a = alive();
+      var voted = a.filter(function (p) { return p.voted; }).length;
+      var pending = a.filter(function (p) { return !p.voted; });
+      var pct = a.length ? Math.round(voted / a.length * 100) : 0;
+      var node = el(
+        '<div>' +
+          '<div class="vp-head"><span class="vp-count"><b>' + voted + '</b> / ' + a.length + ' locked</span>' +
+            '<button class="btn btn-ghost btn-sm" id="simVote">Mark a vote in</button></div>' +
+          '<div class="vbar"><i style="width:' + pct + '%"></i></div>' +
+          '<div class="pending">' + (pending.length ? pending.map(function (p) { return '<span class="pill">' + p.name + '</span>'; }).join('') : '<span class="pill" style="border-style:solid;color:var(--gold)">All votes locked</span>') + '</div>' +
+          '<div class="secret-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>' +
+            '<span>You see only <b>who</b> has voted — never the tally, and never who they picked. Not even on a screen share.</span></div>' +
+        '</div>'
+      );
+      node.querySelector('#simVote').addEventListener('click', function () {
+        var wait = alive().filter(function (p) { return !p.voted; });
+        if (!wait.length) return;
+        wait[0].voted = true;
+        logEvent('host', wait[0].name + ' locked their vote. ' + alive().filter(function (p) { return !p.voted; }).length + ' still to vote.');
+        commit();
+      });
+      return node;
+    }
+
+    function stageReveal() {
+      var a = alive();
+      if (!state.revealDone) {
+        var node = el(
+          '<div>' +
+            '<div class="note">Votes are locked. Opening the tally is public and final — the top-voted player is banished and their role is shown to everyone.</div>' +
+            '<button class="btn btn-primary" id="openTally" style="margin-top:14px;align-self:flex-start">Open the tally →</button>' +
+          '</div>'
+        );
+        node.querySelector('#openTally').addEventListener('click', openTally);
+        return node;
+      }
+      // resolved — show verdict + tally
+      var tally = state._tally || [];
+      var max = Math.max.apply(null, tally.map(function (x) { return x.n; }).concat([0]));
+      var trows = tally.slice().sort(function (x, y) { return y.n - x.n; }).map(function (x) {
+        return '<div class="tr' + (x.n === max && max > 0 ? ' top' : '') + '"><span class="who">' + x.name + '</span>' +
+          '<span class="tb"><i style="width:' + (max ? Math.round(x.n / max * 100) : 0) + '%"></i></span>' +
+          '<span class="tn">' + x.n + '</span></div>';
+      }).join('');
+      var b = state._banished ? byId(state._banished) : null;
+      var verdict;
+      if (state._tie) {
+        verdict = '<div class="verdict"><div class="k">Tie at ' + max + ' votes</div>' +
+          '<div class="who" style="font-size:22px;color:var(--gold)">You must break it</div>' +
+          '<div class="role-was">Choose which of the tied players is banished.</div></div>';
+      } else if (b) {
+        verdict = '<div class="verdict"><div class="k">Banished by vote</div><div class="who">' + b.name + '</div>' +
+          '<div class="role-was">Their true role was <b class="' + b.role + '">' + b.role.toUpperCase() + '</b></div></div>';
+      } else { verdict = ''; }
+      var tieButtons = '';
+      if (state._tie) {
+        tieButtons = '<div class="row" style="flex-wrap:wrap;gap:8px">' + state._tiedIds.map(function (id) {
+          return '<button class="btn btn-ghost btn-sm" data-tiebreak="' + id + '">Banish ' + byId(id).name + '</button>';
+        }).join('') + '</div>';
+      }
+      var node = el('<div>' + verdict + '<div class="tally" style="margin-top:16px">' + trows + '</div>' + tieButtons + '</div>');
+      if (state._tie) {
+        node.querySelectorAll('[data-tiebreak]').forEach(function (btn) {
+          btn.addEventListener('click', function () { resolveBanish(btn.getAttribute('data-tiebreak')); });
+        });
+      }
+      return node;
+    }
+
+    function openTally() {
+      var a = alive();
+      // synthesize a hidden ballot: each alive player voted for someone (not themselves)
+      var counts = {}; a.forEach(function (p) { counts[p.id] = 0; });
+      a.forEach(function (voter) {
+        var choices = a.filter(function (p) { return p.id !== voter.id; });
+        var pick = choices[Math.floor(Math.random() * choices.length)];
+        counts[pick.id]++;
+      });
+      state._tally = a.map(function (p) { return { id: p.id, name: p.name, n: counts[p.id] }; });
+      var max = Math.max.apply(null, state._tally.map(function (x) { return x.n; }));
+      var top = state._tally.filter(function (x) { return x.n === max; });
+      if (top.length > 1) {
+        state._tie = true; state._tiedIds = top.map(function (x) { return x.id; }); state.revealDone = true;
+        logEvent('host', 'The tally is tied at ' + max + ' votes between ' + top.map(function (x) { return x.name; }).join(' & ') + '. Break it by hand.');
+        commit();
+      } else {
+        state.revealDone = true;
+        resolveBanish(top[0].id);
+      }
+    }
+
+    function resolveBanish(id) {
+      var p = byId(id);
+      p.status = 'banished';
+      state._tie = false; state._tiedIds = null; state._banished = id;
+      logEvent('public', p.name + ' is banished. Their true role was ' + p.role.toUpperCase() + '.');
+      commit();
+      checkWin();
+    }
+
+    function stageNight() {
+      var targets = alive().filter(function (p) { return p.role !== 'traitor'; });
+      if (!state.nightDone) {
+        if (!targets.length) return el('<div class="note">No valid targets remain. Advance to continue.</div>');
+        var opts = targets.map(function (p) { return '<option value="' + p.id + '">' + p.name + (p.shield ? ' — (holds shield)' : '') + '</option>'; }).join('');
+        var node = el(
+          '<div>' +
+            '<div class="note">The traitors (' + traitorsAlive().map(function (t) { return t.name; }).join(', ') + ') pick their target in private. Record their choice — you alone will know why it succeeds or fails.</div>' +
+            '<div class="row" style="margin-top:14px">' +
+              '<div class="field"><label for="murderSel">Traitors move against</label><select class="input" id="murderSel">' + opts + '</select></div>' +
+              '<button class="btn btn-primary" id="resolveNight">Resolve night</button>' +
+            '</div>' +
+          '</div>'
+        );
+        node.querySelector('#resolveNight').addEventListener('click', function () {
+          resolveMurder(node.querySelector('#murderSel').value);
+        });
+        return node;
+      }
+      // resolved
+      var v = state._nightOutcome;
+      if (v && v.shielded) {
+        return el('<div class="verdict silent"><div class="k">Three truths, one night</div>' +
+          '<div class="who">Nobody died</div>' +
+          '<div class="role-was" style="color:var(--muted);max-width:44ch;margin:6px auto 0">' + v.name + ' held the shield — the attempt failed silently. Traitors think it worked. ' + v.name + ' will never know they were targeted.</div></div>');
+      } else if (v) {
+        return el('<div class="verdict"><div class="k">Murdered in the night</div><div class="who" style="color:var(--accent)">' + v.name + '</div>' +
+          '<div class="role-was">Found at dawn. Their role was <b class="' + v.role + '">' + v.role.toUpperCase() + '</b>.</div></div>');
+      }
+      return el('<div class="note">Night resolved.</div>');
+    }
+
+    function resolveMurder(id) {
+      var p = byId(id);
+      state.nightDone = true;
+      if (p.shield) {
+        state._nightOutcome = { name: p.name, shielded: true };
+        logEvent('traitors', 'Your move against ' + p.name + ' was made. You believe it landed.');
+        logEvent('host', p.name + ' was targeted but held the shield — the murder failed. Only you know this.');
+        logEvent('public', 'Nobody died last night.');
+      } else {
+        p.status = 'murdered';
+        state._nightOutcome = { name: p.name, shielded: false, role: p.role };
+        logEvent('traitors', 'You moved against ' + p.name + '. It landed.');
+        logEvent('public', p.name + ' was murdered in the night. Their role was ' + p.role.toUpperCase() + '.');
+      }
+      commit();
+      checkWin();
+    }
+
+    function checkWin() {
+      var t = traitorsAlive().length, f = faithfulAlive().length;
+      if (t === 0) { state.won = 'faithful'; }
+      else if (t >= f) { state.won = 'traitors'; }
+      renderWin();
+      save();
+    }
+
+    function renderWin() {
+      var w = document.getElementById('winBanner');
+      if (!state.won) { w.className = 'win'; return; }
+      w.className = 'win show ' + state.won;
+      if (state.won === 'faithful') {
+        document.getElementById('winTitle').textContent = 'The Faithful win';
+        document.getElementById('winSub').textContent = 'Every traitor has been banished. The pot of $' + state.pot + ' is split among the survivors.';
+      } else {
+        document.getElementById('winTitle').textContent = 'The Traitors win';
+        document.getElementById('winSub').textContent = 'Traitors now equal the faithful — they take the $' + state.pot + ' pot. It ended earlier than anyone expected.';
+      }
+      document.getElementById('advanceBtn').disabled = true;
+    }
+
+    /* ---------- ENDGAME NOTE ---------- */
+    function maybeEndgame() {
+      if (alive().length === 4 && !state.won && phase().key === 'MISSION') {
+        logEvent('public', 'Four remain. The next round is the greed vote — end now and split, or banish once more for a bigger share.');
+      }
+    }
+
+    /* ---------- LOG ---------- */
+    function renderLog() {
+      var f = state.logFilter;
+      var items = state.log.filter(function (e) { return f === 'all' || e.aud === f; });
+      document.getElementById('logList').innerHTML = items.map(function (e) {
+        var label = { public: 'Public', traitors: 'Traitors', host: 'Host', player: 'One player' }[e.aud];
+        return '<li class="le"><span class="atag ' + e.aud + '">' + label + '</span>' +
+          '<span class="lx">' + e.t + '<div class="lm">' + e.m + '</div></span></li>';
+      }).join('') || '<li class="le"><span></span><span class="lx" style="color:var(--muted)">No events for this audience yet.</span></li>';
+    }
+
+    /* ---------- PHASE ADVANCE ---------- */
+    function advance() {
+      if (state.won) return;
+      var cur = phase().key;
+      state.discussion = null;
+      if (cur === 'NIGHT') {
+        state.round++;
+        state.phaseIx = 0;
+        state.players.forEach(function (p) { p.voted = false; });
+        state.revealDone = false; state.nightDone = false;
+        state._tally = null; state._banished = null; state._nightOutcome = null; state._tie = false; state._tiedIds = null;
+        maybeEndgame();
+      } else {
+        state.phaseIx++;
+        if (phase().key === 'ROUND_TABLE') state.players.forEach(function (p) { p.voted = false; });
+      }
+      logEvent('host', 'Phase advanced to ' + phase().name + '.');
+      commit();
+    }
+
+    /* ---------- COMMIT / WIRE ---------- */
+    function commit() { save(); renderAll(); }
+    function renderAll() { renderTop(); renderCensus(); renderRoster(); renderStage(); renderLog(); renderWin(); wireMenus(); }
+
+    function closeMenus() { document.querySelectorAll('.menu.open').forEach(function (m) { m.classList.remove('open'); }); }
+    function wireMenus() {
+      document.querySelectorAll('[data-menu]').forEach(function (btn) {
+        btn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var id = btn.getAttribute('data-menu');
+          var m = document.getElementById('menu-' + id);
+          var open = m.classList.contains('open');
+          closeMenus();
+          if (!open) m.classList.add('open');
+        });
+      });
+      document.querySelectorAll('.menu [data-act]').forEach(function (b) {
+        b.addEventListener('click', function (e) {
+          e.stopPropagation();
+          doOverride(b.getAttribute('data-act'), b.getAttribute('data-id'));
+        });
+      });
+    }
+
+    function doOverride(act, id) {
+      var p = byId(id);
+      closeMenus();
+      if (act === 'withdraw') { p.status = 'withdrawn'; logEvent('public', p.name + ' has withdrawn from the game.'); checkWin(); }
+      else if (act === 'revive') { p.status = 'alive'; logEvent('host', p.name + ' was revived into the game by the host.'); }
+      else if (act === 'recruit') { p.role = 'traitor'; logEvent('host', p.name + ' was recruited into the traitors.'); logEvent('traitors', p.name + ' has joined you.'); checkWin(); }
+      else if (act === 'shield') { state.players.forEach(function (x) { x.shield = false; }); p.shield = true; logEvent('player', p.name + ' now holds the shield.'); }
+      else if (act === 'unshield') { p.shield = false; logEvent('host', 'The shield was removed from ' + p.name + '.'); }
+      commit();
+    }
+
+    document.getElementById('advanceBtn').addEventListener('click', advance);
+    document.addEventListener('click', closeMenus);
+    document.getElementById('copyLink').addEventListener('click', function () {
+      var link = 'traitors.office/h/fourth-floor-betrayal';
+      if (navigator.clipboard) navigator.clipboard.writeText(link).catch(function () {});
+      var btn = this, txt = document.getElementById('copyText');
+      btn.classList.add('copied'); txt.textContent = 'Link copied ✓';
+      setTimeout(function () { btn.classList.remove('copied'); txt.textContent = 'Copy host link'; }, 1500);
+    });
+    document.getElementById('logFilter').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      state.logFilter = b.getAttribute('data-f');
+      this.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      renderLog(); save();
+    });
+
+    // discussion countdown tick (does not advance the game — display only)
+    setInterval(function () {
+      if (!state.discussion || phase().key !== 'DISCUSSION') return;
+      var c = document.getElementById('discCountdown'); if (!c) return;
+      var ms = state.discussion.endsAt - Date.now();
+      c.textContent = fmt(ms);
+      if (ms <= 0) { c.style.color = 'var(--accent)'; var lbl = document.getElementById('discState'); if (lbl) lbl.textContent = "Time's up — advance when ready"; }
+    }, 1000);
+
+    renderAll();
+  })();
+  </script>
+</body>
+</html>

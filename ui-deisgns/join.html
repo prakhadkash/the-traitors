@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>You're invited · The Traitors — Office Edition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: oklch(0.145 0.022 40); --surface: oklch(0.195 0.026 42); --surface-2: oklch(0.245 0.03 44);
+      --fg: oklch(0.94 0.02 78); --muted: oklch(0.63 0.03 58); --border: oklch(0.305 0.03 44);
+      --accent: oklch(0.50 0.17 25); --gold: oklch(0.78 0.125 80); --crimson: oklch(0.50 0.17 25); --slate: oklch(0.68 0.065 250);
+      --accent-soft: color-mix(in oklch, var(--accent) 18%, transparent);
+      --crimson-soft: color-mix(in oklch, var(--crimson) 22%, transparent);
+      --gold-soft: color-mix(in oklch, var(--gold) 16%, transparent);
+      --font-display: 'Cinzel','Iowan Old Style',Georgia,serif;
+      --font-serif: 'Cormorant Garamond','Iowan Old Style','Palatino',Georgia,serif;
+      --font-body: -apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
+      --font-mono: ui-monospace,'JetBrains Mono','SF Mono',Menlo,monospace;
+      --radius: 10px; --radius-lg: 16px;
+    }
+    *,*::before,*::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased;
+      background-image:
+        radial-gradient(900px 500px at 50% -12%, color-mix(in oklch, var(--gold) 13%, transparent), transparent 58%),
+        radial-gradient(720px 640px at 112% 14%, color-mix(in oklch, var(--accent) 22%, transparent), transparent 56%),
+        radial-gradient(720px 640px at -10% 18%, color-mix(in oklch, var(--accent) 18%, transparent), transparent 56%);
+      background-attachment: fixed; }
+    a { color: inherit; text-decoration: none; }
+    svg { display: block; }
+    .container { max-width: 940px; margin-inline: auto; padding-inline: 28px; }
+    .eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); margin: 0; }
+
+    .masthead { padding: 20px 0; border-bottom: 1px solid var(--border); }
+    .masthead-in { display: flex; align-items: center; justify-content: space-between; }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .seal { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
+      background: radial-gradient(circle at 35% 30%, color-mix(in oklch, var(--accent) 78%, black), color-mix(in oklch, var(--accent) 42%, black));
+      box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--gold) 50%, transparent); }
+    .seal svg { width: 15px; height: 15px; color: var(--gold); }
+    .brand b { font-family: var(--font-display); font-size: 15px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
+    .brand b em { color: var(--accent); font-style: normal; }
+    .back { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+    .back:hover { color: var(--fg); }
+
+    .hero { padding: clamp(44px,7vw,80px) 0 8px; text-align: center; }
+    .hero h1 { font-family: var(--font-serif); font-weight: 600; font-size: clamp(44px,6.6vw,78px); line-height: 1; letter-spacing: -0.005em; margin: 14px auto 0; max-width: 15ch; }
+    .hero h1 em { font-style: italic; color: var(--accent); }
+    .hero .lead { font-size: 18px; color: var(--muted); max-width: 52ch; margin: 20px auto 0; }
+    .invite { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 24px; }
+    .invite .chip { font-family: var(--font-mono); font-size: 12px; color: var(--fg); border: 1px solid var(--border); background: var(--surface); border-radius: 999px; padding: 8px 14px; }
+    .invite .chip b { color: var(--gold); }
+
+    section.blk { padding: clamp(40px,6vw,64px) 0 0; }
+    .sec-head { border-top: 1px solid var(--fg); padding-top: 16px; margin-bottom: 26px; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+    .sec-head h2 { font-family: var(--font-serif); font-weight: 600; font-size: 30px; margin: 0; letter-spacing: -0.005em; }
+    .sec-head .n { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+
+    /* the loop */
+    .loop { display: flex; flex-wrap: wrap; gap: 10px; }
+    .step { flex: 1; min-width: 150px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); padding: 16px; }
+    .step .k { font-family: var(--font-mono); font-size: 11px; color: var(--gold); letter-spacing: .08em; }
+    .step h3 { font-family: var(--font-serif); font-weight: 600; font-size: 20px; margin: 6px 0 5px; }
+    .step p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.45; }
+
+    /* rules list */
+    .rules { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 30px; }
+    @media (max-width: 720px) { .rules { grid-template-columns: 1fr; } }
+    .rules li { display: grid; grid-template-columns: 26px 1fr; gap: 12px; padding: 15px 0; border-top: 1px solid var(--border); }
+    .rules .i { color: var(--gold); } .rules .i svg { width: 18px; height: 18px; }
+    .rules b { font-weight: 600; } .rules p { margin: 3px 0 0; color: var(--muted); font-size: 13.5px; }
+
+    /* dos & donts */
+    .dd { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 720px) { .dd { grid-template-columns: 1fr; } }
+    .dd-col { border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); padding: 22px; }
+    .dd-col.do { border-color: color-mix(in oklch, var(--gold) 32%, var(--border)); }
+    .dd-col.dont { border-color: color-mix(in oklch, var(--accent) 40%, var(--border)); }
+    .dd-col h3 { font-family: var(--font-serif); font-weight: 600; font-size: 22px; margin: 0 0 14px; display: flex; align-items: center; gap: 9px; }
+    .dd-col.do h3 { color: var(--gold); } .dd-col.dont h3 { color: var(--accent); }
+    .dd-col h3 svg { width: 20px; height: 20px; }
+    .dd-col ul { list-style: none; margin: 0; padding: 0; }
+    .dd-col li { display: grid; grid-template-columns: 20px 1fr; gap: 10px; padding: 9px 0; font-size: 14px; border-top: 1px solid color-mix(in oklch, var(--border) 55%, transparent); }
+    .dd-col li:first-child { border-top: 0; }
+    .dd-col li .m { font-family: var(--font-mono); font-weight: 700; }
+    .dd-col.do li .m { color: var(--gold); } .dd-col.dont li .m { color: var(--accent); }
+
+    /* accept + signup */
+    .join-card { border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); padding: 28px; box-shadow: 0 24px 60px -34px rgba(0,0,0,.75); }
+    .join-card h2 { font-family: var(--font-serif); font-weight: 600; font-size: 27px; margin: 0 0 4px; }
+    .join-card .sub { color: var(--muted); font-size: 14px; margin: 0 0 22px; }
+    .field { display: flex; flex-direction: column; gap: 7px; margin-bottom: 18px; }
+    .field label { font-family: var(--font-mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+    .input { width: 100%; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); color: var(--fg); font: inherit; font-size: 15px; }
+    .input:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+
+    .agree { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); margin-bottom: 12px; cursor: pointer; transition: border-color .12s ease; }
+    .agree:hover { border-color: color-mix(in oklch, var(--gold) 34%, var(--border)); }
+    .agree.checked { border-color: color-mix(in oklch, var(--gold) 48%, var(--border)); background: var(--gold-soft); }
+    .agree input { position: absolute; opacity: 0; width: 0; height: 0; }
+    .box { width: 22px; height: 22px; flex: none; border-radius: 6px; border: 2px solid var(--border); display: grid; place-items: center; margin-top: 1px; color: transparent; }
+    .agree.checked .box { border-color: var(--gold); background: var(--gold); color: oklch(0.24 0.04 60); }
+    .box svg { width: 14px; height: 14px; }
+    .agree .t { font-size: 14px; } .agree .t b { font-weight: 600; }
+    .agree .t a { color: var(--gold); text-decoration: underline; text-underline-offset: 2px; }
+    .agree:focus-within { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: var(--radius); }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; width: 100%; padding: 15px 20px; border-radius: var(--radius); border: 1px solid transparent; font-size: 15px; font-weight: 600; font-family: var(--font-body); cursor: pointer; transition: background .15s ease; margin-top: 14px; }
+    .btn-primary { background: var(--accent); color: var(--fg); border-color: color-mix(in oklch, var(--gold) 30%, var(--accent)); }
+    .btn-primary:hover { background: oklch(0.42 0.17 25); }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .btn:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+    .btn svg { width: 18px; height: 18px; }
+    .gate-note { font-family: var(--font-mono); font-size: 11px; color: var(--muted); text-align: center; margin: 12px 0 0; }
+    .gate-note.blocked { color: oklch(0.68 0.16 25); }
+
+    .warn { display: flex; gap: 10px; margin-top: 20px; padding: 13px 15px; border-radius: var(--radius); background: var(--crimson-soft); border: 1px solid color-mix(in oklch, var(--accent) 35%, var(--border)); font-size: 13px; }
+    .warn svg { width: 18px; height: 18px; color: var(--accent); flex: none; margin-top: 1px; }
+
+    /* success */
+    .done { display: none; text-align: center; }
+    .done.show { display: block; }
+    .join-card.hide { display: none; }
+    .done .seal-big { width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center; margin: 0 auto 16px;
+      background: radial-gradient(circle at 35% 30%, color-mix(in oklch,var(--accent) 76%, black), color-mix(in oklch,var(--accent) 40%, black));
+      box-shadow: inset 0 0 0 2px color-mix(in oklch,var(--gold) 45%, transparent); }
+    .done .seal-big svg { width: 26px; height: 26px; color: var(--gold); }
+    .done h2 { font-family: var(--font-serif); font-weight: 600; font-size: 30px; margin: 0 0 6px; }
+    .done p { color: var(--muted); max-width: 40ch; margin: 0 auto; }
+
+    footer { padding: 60px 0 50px; }
+    /* dagger motif — screen-blended, angled per surface */
+    body::before {
+      content:''; position: fixed; top: 50%; left: 50%;
+      width: min(58vh, 520px); height: min(96vh, 900px);
+      transform: translate(-50%,-50%) rotate(8deg) translateX(300px);
+      background: url("ChatGPT-Image-Aug-26_-2026_-01_43_10-AM.png") center / contain no-repeat;
+      opacity: .13; mix-blend-mode: screen; pointer-events: none; z-index: 0;
+      -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
+      mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
+    }
+    .masthead, main, footer { position: relative; z-index: 1; }
+  </style>
+</head>
+<body>
+  <header class="masthead" data-od-id="masthead">
+    <div class="container masthead-in">
+      <div class="brand">
+        <span class="seal" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l7 3v5c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6z"/></svg></span>
+        <b>The <em>Traitors</em> · Office</b>
+      </div>
+      <a class="back" href="index.html">← Prototype map</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero" data-od-id="hero">
+      <p class="eyebrow">You have been invited</p>
+      <h1>A seat at the <em>round table</em> is waiting.</h1>
+      <p class="lead">Someone you work with is about to become a liar — maybe you. Read how it works, accept the rules, and claim your seat. Your role is dealt in secret the moment the host begins.</p>
+      <div class="invite">
+        <span class="chip">Game · <b id="gName">Fourth Floor Betrayal</b></span>
+        <span class="chip">Host · <b>Priya</b></span>
+        <span class="chip">Seats · <b id="gSeats">9</b></span>
+      </div>
+    </section>
+
+    <section class="blk" data-od-id="how-it-plays">
+      <div class="sec-head"><h2>How it plays</h2><span class="n">Five phases · the host moves it by hand</span></div>
+      <div class="loop">
+        <div class="step"><div class="k">01</div><h3>Mission</h3><p>Do a real task together. It grows a real pot — and hands one player a secret shield.</p></div>
+        <div class="step"><div class="k">02</div><h3>Discussion</h3><p>Argue at your desks. Accuse. Defend. The app stays silent on purpose.</p></div>
+        <div class="step"><div class="k">03</div><h3>Round table</h3><p>Everyone casts one vote to banish. It locks on submit. Nobody sees the tally.</p></div>
+        <div class="step"><div class="k">04</div><h3>Reveal</h3><p>The top-voted player is banished and their true role is shown to all.</p></div>
+        <div class="step"><div class="k">05</div><h3>Night</h3><p>The traitors murder in secret. A shield can stop it — silently, with no explanation.</p></div>
+      </div>
+    </section>
+
+    <section class="blk" data-od-id="rules">
+      <div class="sec-head"><h2>The rules</h2><span class="n">Know these before you sit down</span></div>
+      <ul class="rules">
+        <li><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 8v5l3 2"/></svg></span><div><b>Roles are dealt at random</b><p>About one in five is a Traitor. Traitors know each other; nobody else knows anyone.</p></div></li>
+        <li><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3l7 3v5c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><div><b>Two ways to win</b><p>Faithful win by banishing every Traitor. Traitors win the moment they equal the Faithful.</p></div></li>
+        <li><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></span><div><b>Your vote is locked</b><p>One vote per round table. It cannot be changed, and no one — not even the host — sees who you chose.</p></div></li>
+        <li><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3l7 3v5c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6z"/></svg></span><div><b>The shield is secret</b><p>Only the holder knows they hold it. A blocked murder just reads as “nobody died.”</p></div></li>
+        <li><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 21v-7M4 14V4M4 4l10 3-10 3"/></svg></span><div><b>The pot is real</b><p>Missions add to a real prize. At four players left, it's a greed vote: split it or banish once more.</p></div></li>
+        <li><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></span><div><b>You survive, unexplained</b><p>If you're targeted but shielded, you're never told. You just live — and start to look guilty.</p></div></li>
+      </ul>
+    </section>
+
+    <section class="blk" data-od-id="dos-donts">
+      <div class="sec-head"><h2>Do's &amp; don'ts</h2><span class="n">Fair play keeps the secrets worth keeping</span></div>
+      <div class="dd">
+        <div class="dd-col do">
+          <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 6L9 17l-5-5"/></svg> Do</h3>
+          <ul>
+            <li><span class="m">✓</span><span>Talk it out in person or on Discord — accusations are the whole game.</span></li>
+            <li><span class="m">✓</span><span>Cast your vote every round table before it locks.</span></li>
+            <li><span class="m">✓</span><span>Stay in character. Bluffing, misdirection and paranoia are fair.</span></li>
+            <li><span class="m">✓</span><span>Take “nobody died” at face value — no one owes you the truth.</span></li>
+            <li><span class="m">✓</span><span>Lose gracefully. Banishment isn't personal.</span></li>
+          </ul>
+        </div>
+        <div class="dd-col dont">
+          <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 6L6 18M6 6l12 12"/></svg> Don't</h3>
+          <ul>
+            <li><span class="m">✕</span><span>Don't screenshot or share your role, shield, or console.</span></li>
+            <li><span class="m">✕</span><span>Don't reveal the host link or try to peek at another seat.</span></li>
+            <li><span class="m">✕</span><span>Don't claim proof you can't have — the app shows no tally.</span></li>
+            <li><span class="m">✕</span><span>Don't announce you hold the shield. Ever.</span></li>
+            <li><span class="m">✕</span><span>Don't carry the game into real grudges after it ends.</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="blk" data-od-id="signup">
+      <div class="sec-head"><h2>Claim your seat</h2><span class="n">Accept the rules to unlock join</span></div>
+
+      <div class="join-card" id="joinCard">
+        <h2>Sign in &amp; take a seat</h2>
+        <p class="sub">You must accept both below before you're eligible to join. Roles are dealt only after the host begins.</p>
+
+        <div class="field">
+          <label for="pname">Display name</label>
+          <input class="input" id="pname" type="text" placeholder="What the table will call you" value="" autocomplete="name" />
+        </div>
+
+        <label class="agree" id="ag1">
+          <input type="checkbox" id="c1" />
+          <span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span>
+          <span class="t"><b>I've read and accept the game rules.</b> One locked vote per round, roles stay secret, and the host's word is final.</span>
+        </label>
+
+        <label class="agree" id="ag2">
+          <input type="checkbox" id="c2" />
+          <span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span>
+          <span class="t"><b>I accept the fair-play &amp; privacy policy.</b> I won't leak roles, votes, the shield, or the host link, and I'll keep the game in good faith. <a href="#" onclick="return false">Read policy</a></span>
+        </label>
+
+        <button class="btn btn-primary" id="joinBtn" disabled>
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.24.5a14 14 0 0 1 4.3 2.2 18.4 18.4 0 0 0-13 0A14 14 0 0 1 10.8 3.5L10.6 3A19.8 19.8 0 0 0 5.7 4.4 20.6 20.6 0 0 0 2 18.6a20 20 0 0 0 6 3l.6-.9a13 13 0 0 1-2.06-1l.5-.4a14.3 14.3 0 0 0 12 0l.5.4a13 13 0 0 1-2.06 1l.6.9a20 20 0 0 0 6-3 20.6 20.6 0 0 0-3.72-14.2ZM9 15.3c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm6 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"/></svg>
+          Accept rules to continue
+        </button>
+        <p class="gate-note blocked" id="gateNote">Both boxes must be checked before you can join.</p>
+
+        <div class="warn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 9v4M12 17h.01M10.3 4l-7 12a2 2 0 001.7 3h14a2 2 0 001.7-3l-7-12a2 2 0 00-3.4 0z"/></svg>
+          <span>Once you're in, your role is dealt at random and shown only to you. Screenshotting or leaking it ends your game — and spoils everyone's.</span>
+        </div>
+      </div>
+
+      <div class="join-card done" id="doneCard" aria-live="polite">
+        <span class="seal-big" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3l7 3v5c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>
+        <h2>Your seat is claimed.</h2>
+        <p id="doneSub">You're in, <b>player</b>. Keep this tab — your role appears the moment the host begins.</p>
+        <a class="btn btn-primary" href="player-console.html" style="max-width:320px;margin:22px auto 0">Open my player console →</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container">
+    <span style="font-family:var(--font-mono);font-size:12px;color:var(--muted)">The Traitors · Office Edition — interactive prototype</span>
+  </footer>
+
+  <script>
+  (function () {
+    // personalise from the shared game if a host already set one up
+    try {
+      var s = JSON.parse(localStorage.getItem('traitors.host.console.v2'));
+      if (s && s.game) { document.getElementById('gName').textContent = s.game; }
+      if (s && s.players) { document.getElementById('gSeats').textContent = s.players.length; }
+    } catch (e) {}
+
+    var c1 = document.getElementById('c1'), c2 = document.getElementById('c2');
+    var ag1 = document.getElementById('ag1'), ag2 = document.getElementById('ag2');
+    var btn = document.getElementById('joinBtn'), note = document.getElementById('gateNote');
+    var name = document.getElementById('pname');
+
+    function refresh() {
+      ag1.classList.toggle('checked', c1.checked);
+      ag2.classList.toggle('checked', c2.checked);
+      var ok = c1.checked && c2.checked;
+      btn.disabled = !ok;
+      btn.lastChild.textContent = ok ? ' Continue with Discord' : ' Accept rules to continue';
+      if (ok) { note.textContent = 'You may now claim your seat.'; note.classList.remove('blocked'); }
+      else { note.textContent = 'Both boxes must be checked before you can join.'; note.classList.add('blocked'); }
+    }
+    c1.addEventListener('change', refresh);
+    c2.addEventListener('change', refresh);
+
+    btn.addEventListener('click', function () {
+      if (btn.disabled) return; // gate — cannot join without accepting
+      var who = (name.value.trim() || 'Player');
+      try { localStorage.setItem('traitors.player.identity', JSON.stringify({ name: who, acceptedRules: true, acceptedPolicy: true, ts: Date.now() })); } catch (e) {}
+      document.getElementById('doneSub').innerHTML = "You're in, <b>" + who.replace(/</g,'&lt;') + "</b>. Keep this tab — your role appears the moment the host begins.";
+      document.getElementById('joinCard').classList.add('hide');
+      document.getElementById('doneCard').classList.add('show');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    refresh();
+  })();
+  </script>
+</body>
+</html>

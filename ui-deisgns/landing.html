@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Host sign-in · The Traitors — Office Edition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: oklch(0.145 0.022 40); --surface: oklch(0.195 0.026 42); --surface-2: oklch(0.245 0.03 44);
+      --fg: oklch(0.94 0.02 78); --muted: oklch(0.63 0.03 58); --border: oklch(0.305 0.03 44);
+      --accent: oklch(0.50 0.17 25); --gold: oklch(0.78 0.125 80); --crimson: oklch(0.50 0.17 25); --slate: oklch(0.68 0.065 250);
+      --parchment: oklch(0.90 0.035 80);
+      --accent-soft: color-mix(in oklch, var(--accent) 18%, transparent);
+      --crimson-soft: color-mix(in oklch, var(--crimson) 22%, transparent);
+      --gold-soft: color-mix(in oklch, var(--gold) 16%, transparent);
+      --fg-soft: color-mix(in oklch, var(--fg) 6%, transparent);
+      --font-display: 'Cinzel','Iowan Old Style',Georgia,serif;
+      --font-serif: 'Cormorant Garamond','Iowan Old Style','Palatino',Georgia,serif;
+      --font-body: -apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
+      --font-mono: ui-monospace,'JetBrains Mono','SF Mono',Menlo,monospace;
+      --radius: 10px; --radius-lg: 16px;
+    }
+    *,*::before,*::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased;
+      background-image:
+        radial-gradient(900px 500px at 50% -12%, color-mix(in oklch, var(--gold) 13%, transparent), transparent 58%),
+        radial-gradient(720px 640px at 112% 16%, color-mix(in oklch, var(--accent) 22%, transparent), transparent 56%),
+        radial-gradient(720px 640px at -10% 20%, color-mix(in oklch, var(--accent) 18%, transparent), transparent 56%),
+        radial-gradient(1200px 820px at 50% 122%, color-mix(in oklch, var(--gold) 8%, transparent), transparent 60%);
+      background-attachment: fixed; }
+    a { color: inherit; text-decoration: none; }
+    svg { display: block; }
+    .container { max-width: 1120px; margin-inline: auto; padding-inline: 32px; }
+    .mono { font-family: var(--font-mono); }
+    .eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); margin: 0; }
+
+    .masthead { padding: 22px 0; border-bottom: 1px solid var(--border); }
+    .masthead-inner { display: flex; align-items: center; justify-content: space-between; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .seal { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
+      background: radial-gradient(circle at 35% 30%, color-mix(in oklch, var(--crimson) 70%, black), color-mix(in oklch, var(--crimson) 40%, black));
+      box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--gold) 40%, transparent); }
+    .seal svg { width: 15px; height: 15px; color: var(--gold); }
+    .brand-name { font-family: var(--font-display); font-size: 15px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+    .brand-name b { color: var(--accent); font-weight: 700; }
+    .back { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+    .back:hover { color: var(--fg); }
+
+    .wrap { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 64px; padding: clamp(48px,7vw,88px) 0 100px; align-items: start; }
+    @media (max-width: 900px) { .wrap { grid-template-columns: 1fr; gap: 44px; } }
+
+    h1 { font-family: var(--font-serif); font-weight: 600; font-size: clamp(46px,6.2vw,78px); line-height: 1.0; letter-spacing: -0.005em; margin: 16px 0 0; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lead { font-size: 18px; color: var(--muted); max-width: 46ch; margin: 22px 0 0; }
+    .rules { margin: 34px 0 0; display: flex; flex-direction: column; gap: 0; }
+    .rules li { list-style: none; display: grid; grid-template-columns: 26px 1fr; gap: 14px; padding: 16px 0; border-top: 1px solid var(--border); align-items: start; }
+    .rules .n { font-family: var(--font-mono); font-size: 12px; color: var(--accent); padding-top: 2px; }
+    .rules b { font-weight: 600; }
+    .rules p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+
+    /* form card */
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 30px; box-shadow: 0 24px 60px -30px rgba(0,0,0,.7); }
+    .card h2 { font-family: var(--font-serif); font-weight: 600; font-size: 28px; line-height: 1.05; margin: 0 0 4px; }
+    .card .sub { color: var(--muted); font-size: 14px; margin: 0 0 24px; }
+    .field { display: flex; flex-direction: column; gap: 7px; margin-bottom: 18px; }
+    .field label { font-size: 13px; color: var(--muted); }
+    .field label .req { color: var(--crimson); }
+    .input { width: 100%; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); color: var(--fg); font: inherit; font-size: 15px; }
+    .input:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+    .hint { font-size: 12px; color: var(--muted); }
+
+    .count-row { display: flex; align-items: center; gap: 14px; }
+    .stepper { display: inline-flex; align-items: stretch; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    .stepper button { width: 42px; background: var(--bg); border: 0; color: var(--fg); font-size: 20px; line-height: 1; }
+    .stepper button:hover { background: var(--surface-2); }
+    .stepper button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+    .stepper .val { width: 58px; display: grid; place-items: center; font-family: var(--font-mono); font-size: 18px; border-left: 1px solid var(--border); border-right: 1px solid var(--border); }
+
+    .deal { margin-top: 4px; border: 1px dashed var(--border); border-radius: var(--radius); padding: 16px; background: var(--bg); }
+    .deal-head { display: flex; align-items: center; justify-content: space-between; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+    .deal-bar { display: flex; height: 10px; border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+    .deal-bar .faith { background: var(--gold); } .deal-bar .trait { background: var(--accent); }
+    .deal-legend { display: flex; gap: 18px; margin-top: 12px; font-size: 13px; }
+    .deal-legend .k { display: inline-flex; align-items: center; gap: 7px; }
+    .deal-legend .k::before { content:''; width: 10px; height: 10px; border-radius: 3px; }
+    .deal-legend .faith::before { background: var(--gold); } .deal-legend .trait::before { background: var(--accent); }
+    .deal-legend b { font-family: var(--font-mono); }
+    .deal-note { margin-top: 10px; font-size: 12px; color: var(--muted); }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; width: 100%; padding: 14px 20px; border-radius: var(--radius); border: 1px solid transparent; font-size: 15px; font-weight: 600; font-family: var(--font-body); transition: background .15s ease, transform .05s ease; }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--accent); color: var(--fg); border-color: color-mix(in oklch, var(--gold) 30%, var(--accent)); }
+    .btn-primary:hover { background: oklch(0.42 0.17 25); }
+    .btn:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+    .btn-ghost { background: transparent; color: var(--fg); border-color: var(--border); }
+    .btn-ghost:hover { background: var(--surface-2); border-color: color-mix(in oklch, var(--gold) 40%, var(--border)); }
+    .btn-ghost svg { width: 18px; height: 18px; }
+    .divider { display: flex; align-items: center; gap: 14px; margin: 22px 0 18px; color: var(--muted); font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; }
+    .divider::before, .divider::after { content: ''; height: 1px; flex: 1; background: var(--border); }
+    .field-row { display: flex; justify-content: space-between; align-items: baseline; }
+    .forgot { font-family: var(--font-mono); font-size: 12px; color: var(--gold); }
+    .forgot:hover { color: color-mix(in oklch, var(--gold) 82%, white); }
+
+    /* result state */
+    .result { display: none; }
+    .result.show { display: block; }
+    .form-body.hide { display: none; }
+    .result .seal-big { width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 18px;
+      background: radial-gradient(circle at 35% 30%, color-mix(in oklch,var(--crimson) 72%, black), color-mix(in oklch,var(--crimson) 38%, black));
+      box-shadow: inset 0 0 0 2px color-mix(in oklch,var(--gold) 45%, transparent), 0 6px 20px rgba(0,0,0,.5); }
+    .result .seal-big svg { width: 26px; height: 26px; color: var(--gold); }
+    .linkbox { display: flex; align-items: center; gap: 10px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); padding: 4px 4px 4px 14px; margin-top: 8px; }
+    .linkbox .lk { flex: 1; font-family: var(--font-mono); font-size: 13px; color: var(--fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .linkbox button { border: 1px solid var(--border); background: var(--surface-2); color: var(--fg); border-radius: 8px; padding: 9px 14px; font-family: var(--font-mono); font-size: 12px; }
+    .linkbox button:hover { border-color: var(--accent); color: var(--accent); }
+    .linkbox button.copied { color: var(--accent); border-color: var(--accent); }
+    .link-label { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); margin: 22px 0 6px; }
+    .link-label .dot { width: 8px; height: 8px; border-radius: 50%; }
+    .link-label.host .dot { background: var(--gold); } .link-label.player .dot { background: var(--slate); }
+    .warn { margin-top: 22px; display: flex; gap: 10px; padding: 12px 14px; border-radius: var(--radius); background: var(--crimson-soft); border: 1px solid color-mix(in oklch,var(--crimson) 35%, var(--border)); font-size: 13px; color: var(--fg); }
+    .warn svg { width: 18px; height: 18px; color: var(--crimson); flex: none; margin-top: 1px; }
+    .again { margin-top: 20px; text-align: center; }
+    .again a { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+    .again a:hover { color: var(--accent); }
+    /* dagger motif — screen-blended, angled per surface */
+    body::before {
+      content:''; position: fixed; top: 50%; left: 50%;
+      width: min(58vh, 520px); height: min(96vh, 900px);
+      transform: translate(-50%,-50%) rotate(-12deg) translateX(260px);
+      background: url("ChatGPT-Image-Aug-26_-2026_-01_43_10-AM.png") center / contain no-repeat;
+      opacity: .16; mix-blend-mode: screen; pointer-events: none; z-index: 0;
+      -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
+      mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
+    }
+    .masthead, main { position: relative; z-index: 1; }
+  </style>
+</head>
+<body>
+  <header class="masthead" data-od-id="masthead">
+    <div class="container masthead-inner">
+      <div class="brand">
+        <span class="seal" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l7 3v5c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6z"/></svg></span>
+        <span class="brand-name">The <b>Traitors</b> · Office Edition</span>
+      </div>
+      <a class="back" href="index.html">← Prototype map</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="wrap">
+      <section data-od-id="pitch">
+        <p class="eyebrow">Host access</p>
+        <h1>Step into the <em>control room.</em></h1>
+        <p class="lead">The host is neutral, all-seeing, and never a player. Behind this door: every true role, the phase machine, live vote progress, and why a murder failed — the truths no one else can see.</p>
+        <ul class="rules">
+          <li><span class="n">01</span><div><b>Roles are dealt, not chosen.</b><p>The app rolls traitors in secret. You'll see the truth in your console — no one else will.</p></div></li>
+          <li><span class="n">02</span><div><b>You hold one link per seat.</b><p>Each player claims a seat with Discord. Withdrawals, revives and recruits all run through you later.</p></div></li>
+          <li><span class="n">03</span><div><b>The pot is real.</b><p>Missions add to a real prize — a lunch budget, a bar tab. The endgame is a greed vote over it.</p></div></li>
+        </ul>
+      </section>
+
+      <section data-od-id="login">
+        <div class="card">
+          <h2>Host sign-in</h2>
+          <p class="sub">Only the host holds this key. Sign in to open your control room.</p>
+
+          <form id="loginForm" novalidate>
+            <div class="field">
+              <label for="email">Work email <span class="req">*</span></label>
+              <input class="input" id="email" name="email" type="email" placeholder="you@company.com" value="priya@fourthfloor.co" autocomplete="username" required />
+            </div>
+
+            <div class="field">
+              <div class="field-row">
+                <label for="pass">Password <span class="req">*</span></label>
+                <a class="forgot" href="#" id="forgot">Forgot?</a>
+              </div>
+              <input class="input" id="pass" name="pass" type="password" placeholder="Your host key" value="round-table-2" autocomplete="current-password" required />
+              <span class="hint" id="err" style="color:oklch(0.68 0.16 25);display:none">Enter your email and host key to continue.</span>
+            </div>
+
+            <button class="btn btn-primary" id="signinBtn" type="submit" style="margin-top:8px">Enter the control room →</button>
+          </form>
+
+          <div class="divider"><span>or</span></div>
+
+          <button class="btn btn-ghost" id="discordBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.24.5a14 14 0 0 1 4.3 2.2 18.4 18.4 0 0 0-13 0A14 14 0 0 1 10.8 3.5L10.6 3A19.8 19.8 0 0 0 5.7 4.4 20.6 20.6 0 0 0 2 18.6a20 20 0 0 0 6 3l.6-.9a13 13 0 0 1-2.06-1l.5-.4a14.3 14.3 0 0 0 12 0l.5.4a13 13 0 0 1-2.06 1l.6.9a20 20 0 0 0 6-3 20.6 20.6 0 0 0-3.72-14.2ZM9 15.3c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm6 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"/></svg>
+            Continue with Discord
+          </button>
+
+          <div class="warn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 9v4M12 17h.01M10.3 4l-7 12a2 2 0 001.7 3h14a2 2 0 001.7-3l-7-12a2 2 0 00-3.4 0z"/></svg>
+            <span>The host console reveals every true role, every vote in progress, and why a murder failed. Never share this login.</span>
+          </div>
+
+          <p class="hint" style="text-align:center;margin-top:20px">No game yet? <a class="forgot" href="game-setup.html" style="text-transform:none;letter-spacing:0">Create one →</a></p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      var form = document.getElementById('loginForm');
+      var email = document.getElementById('email');
+      var pass = document.getElementById('pass');
+      var err = document.getElementById('err');
+      var btn = document.getElementById('signinBtn');
+
+      function goToConsole(via) {
+        try { localStorage.setItem('traitors.host', JSON.stringify({ email: email.value.trim(), via: via, ts: Date.now() })); } catch (e) {}
+        btn.textContent = 'Signing in…';
+        window.location.href = 'game-setup.html';
+      }
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!email.value.trim() || !pass.value.trim()) {
+          err.style.display = 'block';
+          (!email.value.trim() ? email : pass).focus();
+          return;
+        }
+        err.style.display = 'none';
+        goToConsole('password');
+      });
+
+      [email, pass].forEach(function (el) {
+        el.addEventListener('input', function () { err.style.display = 'none'; });
+      });
+
+      document.getElementById('discordBtn').addEventListener('click', function () { goToConsole('discord'); });
+
+      document.getElementById('forgot').addEventListener('click', function (e) {
+        e.preventDefault();
+        err.textContent = 'Password reset sent to ' + (email.value.trim() || 'your email') + '.';
+        err.style.color = 'var(--gold)';
+        err.style.display = 'block';
+      });
+    })();
+  </script>
+</body>
+</html>

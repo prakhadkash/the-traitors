@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Your seat · The Traitors — Office Edition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: oklch(0.145 0.022 40); --surface: oklch(0.195 0.026 42); --surface-2: oklch(0.245 0.03 44);
+      --fg: oklch(0.94 0.02 78); --muted: oklch(0.63 0.03 58); --border: oklch(0.305 0.03 44);
+      --accent: oklch(0.50 0.17 25); --gold: oklch(0.78 0.125 80); --crimson: oklch(0.50 0.17 25); --slate: oklch(0.68 0.065 250);
+      --accent-soft: color-mix(in oklch, var(--accent) 20%, transparent);
+      --crimson-soft: color-mix(in oklch, var(--crimson) 22%, transparent);
+      --gold-soft: color-mix(in oklch, var(--gold) 16%, transparent);
+      --slate-soft: color-mix(in oklch, var(--slate) 18%, transparent);
+      --font-display: 'Cinzel','Iowan Old Style',Georgia,serif;
+      --font-serif: 'Cormorant Garamond','Iowan Old Style','Palatino',Georgia,serif;
+      --font-body: -apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
+      --font-mono: ui-monospace,'JetBrains Mono','SF Mono',Menlo,monospace;
+      --radius: 12px; --radius-lg: 18px;
+    }
+    *,*::before,*::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased;
+      background-image:
+        radial-gradient(800px 460px at 50% -12%, color-mix(in oklch, var(--gold) 11%, transparent), transparent 60%),
+        radial-gradient(700px 600px at 112% 14%, color-mix(in oklch, var(--accent) 16%, transparent), transparent 56%),
+        radial-gradient(700px 600px at -12% 18%, color-mix(in oklch, var(--accent) 13%, transparent), transparent 56%);
+      background-attachment: fixed; min-height: 100vh; display: flex; justify-content: center; padding: 24px 16px 60px; }
+    svg { display: block; }
+    .mono { font-family: var(--font-mono); }
+
+    /* phone */
+    .phone { width: 100%; max-width: 980px; display: flex; flex-direction: column; gap: 14px; }
+    .cols { display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 16px; align-items: start; }
+    .col-left, .col-right { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    @media (max-width: 800px) { .cols { grid-template-columns: 1fr; } }
+
+    .devtop { display: flex; align-items: center; justify-content: space-between; padding: 2px 4px 0; }
+    .seat-pick { display: flex; align-items: center; gap: 8px; }
+    .seat-pick label { font-family: var(--font-mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+    .seat-pick select { font: inherit; font-size: 13px; background: var(--surface); color: var(--fg); border: 1px solid var(--border); border-radius: 8px; padding: 7px 9px; }
+    .seat-pick select:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+    .live { display: inline-flex; align-items: center; gap: 7px; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+    .live .d { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 8px var(--gold); animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+
+    .head { display: flex; align-items: center; gap: 11px; padding: 4px 2px 2px; }
+    .seal { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; flex: none;
+      background: radial-gradient(circle at 35% 30%, color-mix(in oklch, var(--accent) 78%, black), color-mix(in oklch, var(--accent) 42%, black));
+      box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--gold) 50%, transparent); }
+    .seal svg { width: 17px; height: 17px; color: var(--gold); }
+    .head b { font-family: var(--font-display); font-size: 13px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; display: block; }
+    .head span { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 18px; box-shadow: 0 18px 44px -32px rgba(0,0,0,.8); }
+    .klabel { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+
+    /* phase card */
+    .phase-card { border: 1px solid color-mix(in oklch, var(--gold) 34%, var(--border)); background: linear-gradient(180deg, var(--gold-soft), transparent 70%), var(--surface); }
+    .phase-name { font-family: var(--font-serif); font-weight: 600; font-size: 30px; line-height: 1; margin: 0; }
+    .phase-step { font-family: var(--font-mono); font-size: 11px; color: var(--gold); letter-spacing: .1em; }
+    .phase-what { margin: 12px 0 0; font-size: 14.5px; color: var(--fg); }
+
+    /* role card */
+    .role-card.faithful { border-color: color-mix(in oklch, var(--gold) 34%, var(--border)); }
+    .role-card.traitor { border-color: color-mix(in oklch, var(--accent) 48%, var(--border)); background: linear-gradient(180deg, var(--crimson-soft), transparent 72%), var(--surface); }
+    .role-emblem { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 12px; border: 1px solid; }
+    .role-card.faithful .role-emblem { color: var(--gold); border-color: color-mix(in oklch, var(--gold) 45%, var(--border)); background: var(--gold-soft); }
+    .role-card.traitor .role-emblem { color: var(--accent); border-color: color-mix(in oklch, var(--accent) 55%, var(--border)); background: var(--crimson-soft); }
+    .role-emblem svg { width: 24px; height: 24px; }
+    .role-title { font-family: var(--font-serif); font-weight: 600; font-size: 28px; line-height: 1; margin: 0; }
+    .role-card.faithful .role-title { color: var(--gold); }
+    .role-card.traitor .role-title { color: var(--accent); }
+    .role-sub { margin: 8px 0 0; font-size: 14px; color: var(--muted); }
+    .allies { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .allies .klabel { color: var(--accent); }
+    .ally { display: flex; align-items: center; gap: 10px; padding: 8px 0; }
+    .ally .av { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-display); font-weight: 600; font-size: 13px; color: var(--accent); border: 1px solid color-mix(in oklch, var(--accent) 50%, var(--border)); background: var(--crimson-soft); }
+    .ally b { font-size: 14px; } .ally .st { font-family: var(--font-mono); font-size: 11px; color: var(--muted); margin-left: auto; }
+
+    /* shield */
+    .shield-card { border-color: color-mix(in oklch, var(--gold) 45%, var(--border)); background: linear-gradient(180deg, var(--gold-soft), transparent 75%), var(--surface); }
+    .shield-card .row { display: flex; align-items: center; gap: 13px; }
+    .shield-ico { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; color: var(--gold); border: 1px solid color-mix(in oklch, var(--gold) 45%, var(--border)); background: var(--gold-soft); flex: none; }
+    .shield-ico svg { width: 22px; height: 22px; }
+    .shield-card h3 { font-family: var(--font-serif); font-weight: 600; font-size: 21px; margin: 0; color: var(--gold); }
+    .shield-card p { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+
+    /* ballot */
+    .ballot .opt { display: flex; align-items: center; gap: 12px; width: 100%; padding: 13px 14px; margin-top: 9px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); color: var(--fg); font: inherit; font-size: 15px; cursor: pointer; text-align: left; min-height: 48px; transition: border-color .12s ease, background .12s ease; }
+    .ballot .opt:hover { border-color: color-mix(in oklch, var(--accent) 45%, var(--border)); background: var(--surface-2); }
+    .ballot .opt:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+    .ballot .opt.sel { border-color: var(--accent); background: var(--crimson-soft); }
+    .ballot .opt .mk { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--border); flex: none; display: grid; place-items: center; }
+    .ballot .opt.sel .mk { border-color: var(--accent); }
+    .ballot .opt.sel .mk::after { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+    .ballot .opt .av { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-display); font-weight: 600; font-size: 12px; background: var(--surface-2); border: 1px solid var(--border); flex: none; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 15px 18px; margin-top: 14px; border-radius: var(--radius); border: 1px solid transparent; font-size: 15px; font-weight: 600; font-family: var(--font-body); cursor: pointer; min-height: 48px; transition: background .15s ease; }
+    .btn-primary { background: var(--accent); color: var(--fg); border-color: color-mix(in oklch, var(--gold) 30%, var(--accent)); }
+    .btn-primary:hover { background: oklch(0.42 0.17 25); }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .btn:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+    .locked { display: flex; gap: 12px; align-items: flex-start; padding: 15px; border-radius: var(--radius); border: 1px solid color-mix(in oklch, var(--gold) 40%, var(--border)); background: var(--gold-soft); }
+    .locked svg { width: 22px; height: 22px; color: var(--gold); flex: none; margin-top: 1px; }
+    .locked b { color: var(--gold); } .locked p { margin: 4px 0 0; font-size: 13px; color: var(--fg); }
+
+    /* pot */
+    .pot-card { display: flex; align-items: center; justify-content: space-between; }
+    .pot-card .amt { font-family: var(--font-serif); font-weight: 600; font-size: 32px; color: var(--gold); }
+
+    /* timeline */
+    .tl { list-style: none; margin: 8px 0 0; padding: 0; }
+    .tl li { display: grid; grid-template-columns: 10px 1fr; gap: 12px; padding: 0 0 15px; position: relative; }
+    .tl li::before { content: ''; width: 9px; height: 9px; border-radius: 50%; margin-top: 5px; background: var(--muted); }
+    .tl li:first-child::before { background: var(--gold); box-shadow: 0 0 8px var(--gold); }
+    .tl li:not(:last-child)::after { content: ''; position: absolute; left: 4px; top: 16px; bottom: 0; width: 1px; background: var(--border); }
+    .tl .t { font-size: 13.5px; } .tl .m { font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+
+    /* out / murdered hero */
+    .fate { text-align: center; padding: 34px 20px; }
+    .fate.murdered { border-color: color-mix(in oklch, var(--accent) 55%, var(--border)); background: linear-gradient(180deg, var(--crimson-soft), transparent 78%), var(--surface); }
+    .fate .fico { width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; margin: 0 auto 16px; border: 1px solid; }
+    .fate.murdered .fico { color: var(--accent); border-color: color-mix(in oklch, var(--accent) 55%, var(--border)); background: var(--crimson-soft); }
+    .fate.banished .fico, .fate.withdrawn .fico { color: var(--muted); border-color: var(--border); background: var(--bg); }
+    .fate .fico svg { width: 28px; height: 28px; }
+    .fate h2 { font-family: var(--font-serif); font-weight: 600; font-size: 32px; margin: 0 0 6px; }
+    .fate.murdered h2 { color: var(--accent); }
+    .fate p { margin: 0 auto; max-width: 30ch; color: var(--muted); font-size: 14px; }
+
+    .foot { text-align: center; padding: 4px 0 0; }
+    .foot a { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+    .foot a:hover { color: var(--fg); }
+
+    /* prototype phase switch */
+    .switch-label { font-family: var(--font-mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 0 0 7px; display: flex; align-items: center; gap: 7px; }
+    .switch-label .chip { border: 1px dashed var(--border); border-radius: 5px; padding: 1px 7px; color: var(--gold); }
+    .switch { display: flex; gap: 5px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 5px; }
+    .switch button { flex: 1; min-width: 0; font-family: var(--font-mono); font-size: 10px; letter-spacing: .03em; text-transform: uppercase; padding: 9px 4px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer; min-height: 44px; }
+    .switch button:hover { color: var(--fg); background: var(--surface-2); }
+    .switch button[aria-pressed="true"] { background: var(--accent); color: var(--fg); }
+    .switch button.live[aria-pressed="true"] { background: var(--gold); color: oklch(0.24 0.04 60); }
+    .switch button:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+
+    /* players preview gallery */
+    .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 4px; }
+    .gt { display: flex; flex-direction: column; gap: 6px; }
+    .gt-ph { position: relative; aspect-ratio: 3/4; border-radius: 12px; border: 1px solid var(--border); overflow: hidden; display: grid; place-items: center; }
+    .gt-ph::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 42%, rgba(0,0,0,.5)); }
+    .gt-mono { font-family: var(--font-display); font-weight: 600; font-size: 24px; color: var(--fg); opacity: .92; z-index: 1; }
+    .gt-tag { position: absolute; left: 6px; bottom: 6px; z-index: 2; font-family: var(--font-mono); font-size: 8.5px; letter-spacing: .06em; text-transform: uppercase; padding: 3px 6px; border-radius: 5px; }
+    .gt-tag.you { background: var(--gold); color: oklch(0.24 0.04 60); }
+    .gt-tag.ally { background: var(--accent); color: var(--fg); }
+    .gt-tag.out { background: rgba(0,0,0,.55); color: var(--muted); border: 1px solid var(--border); }
+    .gt-name { font-size: 12px; text-align: center; color: var(--fg); }
+    .gt.dead .gt-mono { opacity: .32; }
+    .gt.dead .gt-ph { filter: saturate(.55); }
+    .gt.dead .gt-name { color: var(--muted); text-decoration: line-through; }
+    /* diagonal X on out players */
+    .gt-x { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; }
+    .gt-x line { stroke-width: 8; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+    .gt.murdered .gt-x line { stroke: var(--accent); }
+    .gt.banished .gt-x line { stroke: var(--slate); }
+    .gt.withdrawn .gt-x line { stroke: var(--muted); }
+    .gt.murdered .gt-tag.out { color: var(--accent); border-color: color-mix(in oklch,var(--accent) 45%,var(--border)); }
+    .gt.banished .gt-tag.out { color: var(--slate); border-color: color-mix(in oklch,var(--slate) 45%,var(--border)); }
+
+    .note-inline { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+    .note-inline b { color: var(--gold); }
+    /* dagger motif — screen-blended, angled per surface */
+    body::before {
+      content:''; position: fixed; top: 50%; left: 50%;
+      width: min(56vh, 500px); height: min(94vh, 880px);
+      transform: translate(-50%,-50%) rotate(-22deg) translateX(240px);
+      background: url("ChatGPT-Image-Aug-26_-2026_-01_43_10-AM.png") center / contain no-repeat;
+      opacity: .11; mix-blend-mode: screen; pointer-events: none; z-index: 0;
+      -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
+      mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
+    }
+    .phone { position: relative; z-index: 1; }
+  </style>
+</head>
+<body>
+  <div class="phone" data-od-id="player-phone">
+    <div class="devtop">
+      <div class="seat-pick">
+        <label for="seatSel">Seat</label>
+        <select id="seatSel" aria-label="Preview seat"></select>
+      </div>
+      <span class="live"><span class="d"></span> Live · every 5s</span>
+    </div>
+
+    <div class="head">
+      <span class="seal" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l7 3v5c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6z"/></svg></span>
+      <div><b>The Traitors</b><span id="gameName">Fourth Floor Betrayal</span></div>
+    </div>
+
+    <div class="switch-wrap" data-od-id="phase-switch">
+      <p class="switch-label">Preview phase <span class="chip">prototype</span></p>
+      <div class="switch" id="phaseSwitch"></div>
+    </div>
+
+    <div id="content"></div>
+
+    <div class="foot"><a href="index.html">← Prototype map</a></div>
+  </div>
+
+  <script>
+  (function () {
+    var LS = 'traitors.host.console.v2';
+    var SEAT_LS = 'traitors.player.seat';
+
+    var PHASES = {
+      MISSION:     { step: 'Phase 1 / 5', name: 'Mission' },
+      DISCUSSION:  { step: 'Phase 2 / 5', name: 'Discussion' },
+      ROUND_TABLE: { step: 'Phase 3 / 5', name: 'Round table' },
+      REVEAL:      { step: 'Phase 4 / 5', name: 'Reveal' },
+      NIGHT:       { step: 'Phase 5 / 5', name: 'Night' }
+    };
+    var ORDER = ['MISSION','DISCUSSION','ROUND_TABLE','REVEAL','NIGHT'];
+
+    // fallback seed if host console never opened (mirrors host seed)
+    function seed() {
+      return {
+        game: 'Fourth Floor Betrayal', round: 2, phaseIx: 0, pot: 300,
+        players: [
+          { id:'p1', name:'Aarav Shah',   role:'traitor',  status:'alive',    shield:false, voted:false },
+          { id:'p2', name:'Zoya Kapoor',  role:'faithful', status:'alive',    shield:true,  voted:false },
+          { id:'p3', name:'Kabir Nair',   role:'faithful', status:'alive',    shield:false, voted:false },
+          { id:'p4', name:'Meera Iyer',   role:'traitor',  status:'alive',    shield:false, voted:false },
+          { id:'p5', name:'Rohan Das',    role:'faithful', status:'banished', shield:false, voted:false },
+          { id:'p6', name:'Ananya Rao',   role:'faithful', status:'alive',    shield:false, voted:false },
+          { id:'p7', name:'Vikram Sethi', role:'faithful', status:'alive',    shield:false, voted:false },
+          { id:'p8', name:'Sara Menon',   role:'faithful', status:'murdered', shield:false, voted:false },
+          { id:'p9', name:'Dev Malhotra', role:'faithful', status:'alive',    shield:false, voted:false }
+        ],
+        log: [
+          { aud:'public', t:'Sara Menon was murdered in the night. Her role was FAITHFUL.', m:'Round 1 · Night' },
+          { aud:'public', t:'Round 1 reckoning: Rohan Das is banished. His role was FAITHFUL.', m:'Round 1 · Reveal' },
+          { aud:'public', t:'Fourth Floor Betrayal begins — nine players take their seats.', m:'Round 1 · Setup' }
+        ]
+      };
+    }
+    function getState() { try { var s = JSON.parse(localStorage.getItem(LS)); return s || seed(); } catch (e) { return seed(); } }
+    function saveState(s) { try { localStorage.setItem(LS, JSON.stringify(s)); } catch (e) {} }
+    function phaseKey(s) { return ORDER[s.phaseIx] || 'MISSION'; }
+    function initials(n) { return n.split(' ').map(function (w){return w[0];}).slice(0,2).join('').toUpperCase(); }
+    function alive(s) { return s.players.filter(function (p){return p.status==='alive';}); }
+    function fmtP(ms) { ms = Math.max(0, ms); var s = Math.round(ms/1000), m = Math.floor(s/60), r = s%60; return m + ':' + (r<10?'0':'') + r; }
+
+    var seatId = localStorage.getItem(SEAT_LS) || 'p1';
+    var lastSig = '';
+    var discEnds = null;
+
+    function whatFor(key, me) {
+      if (key === 'MISSION') return 'Do the mission with your team. A shield is somewhere in play — the holder was told in private.';
+      if (key === 'DISCUSSION') return 'Talk. Accuse. Defend. The app stays quiet — nothing to submit right now.';
+      if (key === 'ROUND_TABLE') return 'Cast your one banishment vote below. It locks the instant you submit — no changing it.';
+      if (key === 'REVEAL') return 'The banishment is being read out at the table. Watch the timeline below.';
+      if (key === 'NIGHT') return me.role === 'traitor' ? 'Choose your target with your ally — in person. Then the host records it.' : 'Sleep. The traitors are choosing in the dark. You will find out at dawn.';
+      return '';
+    }
+
+    var previewPhase = null;
+    function byIdS(s, id) { return s.players.filter(function (p){ return p.id===id; })[0]; }
+    function cols(left, right) { return '<div class="cols"><div class="col-left">' + left + '</div><div class="col-right">' + right + '</div></div>'; }
+
+    function buildSwitch() {
+      var el = document.getElementById('phaseSwitch');
+      if (el.getAttribute('data-built')) return;
+      var defs = [['MISSION','Mission'],['DISCUSSION','Discuss'],['ROUND_TABLE','Vote'],['REVEAL','Reveal'],['NIGHT','Night']];
+      el.innerHTML = defs.map(function (d){ return '<button type="button" data-ph="'+d[0]+'">'+d[1]+'</button>'; }).join('') + '<button type="button" class="live" data-ph="__live">Live</button>';
+      el.querySelectorAll('button').forEach(function (b){ b.addEventListener('click', function (){ var v=b.getAttribute('data-ph'); previewPhase = (v==='__live') ? null : v; render(); }); });
+      el.setAttribute('data-built','1');
+    }
+    function syncSwitch() {
+      var el = document.getElementById('phaseSwitch'); if (!el) return;
+      el.querySelectorAll('button').forEach(function (b){ var v=b.getAttribute('data-ph'); var on = (v==='__live') ? (previewPhase===null) : (previewPhase===v); b.setAttribute('aria-pressed', on?'true':'false'); });
+    }
+
+    function renderGallery(s, me) {
+      var tiles = s.players.map(function (p, i) {
+        var dead = p.status !== 'alive';
+        var isMe = p.id === me.id;
+        var ally = me.role === 'traitor' && p.role === 'traitor' && !isMe;
+        var H = 18 + (i * 13) % 66;
+        var ring = isMe ? 'box-shadow:inset 0 0 0 2px var(--gold);' : (ally ? 'box-shadow:inset 0 0 0 2px var(--accent);' : '');
+        var tag = isMe ? '<span class="gt-tag you">You</span>' : (ally ? '<span class="gt-tag ally">Ally</span>' : (dead ? '<span class="gt-tag out">'+p.status+'</span>' : ''));
+        var xsvg = dead ? '<svg class="gt-x" viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="12" y1="12" x2="88" y2="88"/><line x1="88" y1="12" x2="12" y2="88"/></svg>' : '';
+        return '<div class="gt'+(dead?' dead '+p.status:'')+'">'+
+          '<div class="gt-ph" style="'+ring+'background:linear-gradient(160deg, oklch(0.36 0.09 '+H+'), oklch(0.17 0.03 '+H+'))"><span class="gt-mono">'+initials(p.name)+'</span>'+xsvg+tag+'</div>'+
+          '<div class="gt-name">'+p.name.split(' ')[0]+'</div></div>';
+      }).join('');
+      return '<div class="card"><p class="klabel">The players · '+alive(s).length+' still in</p><div class="gallery">'+tiles+'</div></div>';
+    }
+
+    function missionCard(s) {
+      return '<div class="card"><p class="klabel">This mission</p>'+
+        '<p class="phase-what" style="margin:0 0 12px">Run the real-world task with your team to grow the pot. One player secretly holds the shield — nobody knows who.</p>'+
+        '<div class="note-inline">Pot at stake · <b>$'+s.pot+'</b></div></div>';
+    }
+    function revealCard(s, me) {
+      var b = s._banished ? byIdS(s, s._banished) : null;
+      if (b) {
+        return '<div class="card" style="text-align:center;border-color:color-mix(in oklch,var(--accent) 45%,var(--border))">'+
+          '<p class="klabel" style="margin-bottom:10px">Banished at the round table</p>'+
+          '<div class="gt-ph" style="width:96px;aspect-ratio:3/4;margin:0 auto 12px;box-shadow:inset 0 0 0 2px var(--accent);background:linear-gradient(160deg,oklch(0.36 0.12 24),oklch(0.17 0.04 24))"><span class="gt-mono">'+initials(b.name)+'</span></div>'+
+          '<p class="phase-name" style="font-size:26px;color:var(--accent)">'+b.name+'</p>'+
+          '<p class="role-sub" style="margin-top:6px">Their true role was <b style="color:'+(b.role==='traitor'?'var(--accent)':'var(--gold)')+'">'+b.role.toUpperCase()+'</b></p></div>';
+      }
+      return '<div class="card"><p class="klabel">Reveal</p><p class="phase-what" style="margin:0">The banishment is being read at the table. The verdict lands here the moment the host opens the tally.</p></div>';
+    }
+    function nightCard(s, me) {
+      if (me.role === 'traitor') {
+        return '<div class="card role-card traitor" style="background:linear-gradient(180deg,var(--crimson-soft),transparent 72%),var(--surface)">'+
+          '<p class="klabel" style="color:var(--accent);margin-bottom:6px">Your move</p>'+
+          '<p class="phase-name" style="font-size:24px;color:var(--accent)">Choose in the dark</p>'+
+          '<p class="role-sub">You and your ally pick a target in person. The host records the murder — and you alone learn whether the shield stopped it.</p></div>';
+      }
+      return '<div class="card"><p class="klabel">Night falls</p><p class="phase-what" style="margin:0">The traitors are choosing. Sleep. If you reach dawn, the timeline will tell you who didn’t.</p></div>';
+    }
+
+    function render() {
+      var s = getState();
+      var me = s.players.filter(function (p){return p.id===seatId;})[0] || s.players[0];
+      seatId = me.id;
+      document.getElementById('gameName').textContent = s.game + ' · Round ' + s.round;
+
+      // seat selector
+      var sel = document.getElementById('seatSel');
+      if (sel.options.length !== s.players.length) {
+        sel.innerHTML = s.players.map(function (p){ return '<option value="'+p.id+'">'+p.name+(p.status!=='alive'?' ('+p.status+')':'')+'</option>'; }).join('');
+      }
+      sel.value = me.id;
+
+      buildSwitch();
+      var key = previewPhase || phaseKey(s);
+      syncSwitch();
+      var out = '', right = '';
+
+      // OUT fate screen
+      if (me.status !== 'alive') {
+        var ico = { murdered: '<path d="M12 3l7 3v5c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6z"/><path d="M9.5 9.5l5 5M14.5 9.5l-5 5"/>', banished: '<path d="M18 6L6 18M6 6l12 12"/>', withdrawn: '<path d="M10 9V5l-7 7 7 7v-4h8V9z"/>' }[me.status];
+        var head = { murdered: 'You have been murdered.', banished: 'You were banished.', withdrawn: 'You withdrew.' }[me.status];
+        var sub = { murdered: 'The traitors came for you in the night. Your game ends here — but say nothing that helps them.', banished: 'The table voted you out. Your true role is now public.', withdrawn: 'You have left the game. The host can revive or recruit you later.' }[me.status];
+        out += '<div class="card fate '+me.status+'"><div class="fico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">'+ico+'</svg></div>'+
+               '<h2>'+head+'</h2><p>'+sub+'</p></div>';
+        right += renderGallery(s, me);
+        right += timelineCard(s);
+        document.getElementById('content').innerHTML = cols(out, right);
+        return;
+      }
+
+      // PHASE card
+      out += '<div class="card phase-card"><div class="phase-step">'+PHASES[key].step+'</div>'+
+             '<p class="phase-name">'+PHASES[key].name+'</p>'+
+             '<p class="phase-what">'+whatFor(key, me)+'</p></div>';
+
+      // MISSION screen
+      if (key === 'MISSION') out += missionCard(s);
+
+      // DISCUSSION timer (host-driven; display only)
+      if (key === 'DISCUSSION' && s.discussion) {
+        discEnds = s.discussion.endsAt;
+        var over = discEnds <= Date.now();
+        out += '<div class="card" style="text-align:center;border-color:color-mix(in oklch,var(--gold) 34%,var(--border))">'+
+          '<p class="klabel" style="margin-bottom:4px">'+(over ? "Time’s up" : 'Discussion ends in')+'</p>'+
+          '<div id="pdisc" style="font-family:var(--font-serif);font-weight:600;font-size:54px;line-height:1;color:'+(over?'var(--accent)':'var(--gold)')+'">'+fmtP(discEnds - Date.now())+'</div>'+
+          '<p style="font-family:var(--font-mono);font-size:11px;color:var(--muted);margin:8px 0 0">Talk now — the host opens the vote when ready.</p></div>';
+      } else { discEnds = null; if (key === 'DISCUSSION') out += '<div class="card"><p class="klabel">Discussion</p><p class="phase-what" style="margin:0">Deliberate dead air — argue it out in person. The host may put a timer on the clock; none is running yet.</p></div>'; }
+
+      // ROLE card
+      if (me.role === 'traitor') {
+        var allies = s.players.filter(function (p){ return p.role==='traitor' && p.id!==me.id; });
+        var alist = allies.map(function (a){ return '<div class="ally"><span class="av">'+initials(a.name)+'</span><b>'+a.name+'</b><span class="st">'+(a.status==='alive'?'Still in':a.status)+'</span></div>'; }).join('');
+        out += '<div class="card role-card traitor"><div class="role-emblem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 4l7 7M20 4l-7 7M12 11v9M8 20h8"/><path d="M3 4h4M17 4h4"/></svg></div>'+
+               '<p class="role-title">You are a Traitor</p>'+
+               '<p class="role-sub">Survive until traitors equal the faithful. Blend in. No one else knows — except your ally.</p>'+
+               '<div class="allies"><p class="klabel">Your fellow traitor'+(allies.length>1?'s':'')+'</p>'+(alist||'<p class="role-sub" style="margin:0">You are the last traitor standing.</p>')+'</div></div>';
+      } else {
+        out += '<div class="card role-card faithful"><div class="role-emblem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l7 3v5c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div>'+
+               '<p class="role-title">You are Faithful</p>'+
+               '<p class="role-sub">Root out every traitor. You do not know anyone’s role — trust is all you have, and it is dangerous.</p></div>';
+      }
+
+      // SHIELD card
+      if (me.shield) {
+        out += '<div class="card shield-card"><div class="row"><div class="shield-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l7 3v5c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6z"/></svg></div>'+
+               '<div><h3>You hold the shield</h3><p>If the traitors move against you tonight, it silently fails — and you’ll never be told. Tell no one you hold it.</p></div></div></div>';
+      }
+
+      // BALLOT (round table only)
+      if (key === 'ROUND_TABLE') { out += ballotCard(s, me); }
+      else if (key === 'REVEAL') { out += revealCard(s, me); }
+      else if (key === 'NIGHT') { out += nightCard(s, me); }
+
+      // POT
+      out += '<div class="card pot-card"><div><p class="klabel" style="margin:0">The pot</p><div style="font-size:12px;color:var(--muted);margin-top:3px">Real prize on the line</div></div><div class="amt">$'+s.pot+'</div></div>';
+
+      // RIGHT COLUMN — players preview + timeline
+      right += renderGallery(s, me);
+      right += timelineCard(s);
+
+      document.getElementById('content').innerHTML = cols(out, right);
+      wireBallot(s, me);
+    }
+
+    function ballotCard(s, me) {
+      if (me.voted) {
+        return '<div class="card ballot"><p class="klabel">Your ballot</p>'+
+          '<div class="locked"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>'+
+          '<div><b>Your vote is locked.</b><p>Nobody can see who you chose — not the host, not on a screen share, not the other players. It cannot be changed.</p></div></div></div>';
+      }
+      var opts = alive(s).filter(function (p){ return p.id !== me.id; }).map(function (p){
+        return '<button type="button" class="opt" data-vote="'+p.id+'"><span class="mk"></span><span class="av">'+initials(p.name)+'</span>'+p.name+'</button>';
+      }).join('');
+      return '<div class="card ballot"><p class="klabel">Banish someone — one vote</p>'+opts+
+        '<button class="btn btn-primary" id="castBtn" disabled>Lock in my vote</button>'+
+        '<p style="font-family:var(--font-mono);font-size:11px;color:var(--muted);text-align:center;margin:10px 0 0">Locks on submit · cannot be changed</p></div>';
+    }
+
+    function timelineCard(s) {
+      var pub = s.log.filter(function (e){ return e.aud === 'public'; }).slice(0, 6);
+      var items = pub.map(function (e){ return '<li><div><div class="t">'+e.t+'</div><div class="m">'+e.m+'</div></div></li>'; }).join('');
+      return '<div class="card"><p class="klabel">Public timeline</p><ul class="tl">'+(items||'<li><div class="t">Nothing public yet.</div></li>')+'</ul></div>';
+    }
+
+    var picked = null;
+    function wireBallot(s, me) {
+      var btn = document.getElementById('castBtn');
+      document.querySelectorAll('.opt[data-vote]').forEach(function (o) {
+        o.addEventListener('click', function () {
+          document.querySelectorAll('.opt.sel').forEach(function (x){ x.classList.remove('sel'); });
+          o.classList.add('sel');
+          picked = o.getAttribute('data-vote');
+          if (btn) btn.disabled = false;
+        });
+      });
+      if (btn) btn.addEventListener('click', function () {
+        if (!picked) return;
+        var st = getState();
+        var mp = st.players.filter(function (p){ return p.id === me.id; })[0];
+        if (mp && mp.status === 'alive') { mp.voted = true; saveState(st); }
+        try { localStorage.setItem('traitors.ballot.'+st.round+'.'+me.id, picked); } catch (e) {}
+        picked = null;
+        render();
+      });
+    }
+
+    document.getElementById('seatSel').addEventListener('change', function () {
+      seatId = this.value; localStorage.setItem(SEAT_LS, seatId); picked = null; render();
+    });
+
+    // poll every 5s — only re-render when shared state actually changes
+    function sig() { return localStorage.getItem(LS) || ''; }
+    render(); lastSig = sig();
+    // 5s state poll (mirror the host)
+    setInterval(function () {
+      var cur = sig();
+      if (cur !== lastSig) { lastSig = cur; render(); }
+    }, 5000);
+    // 1s countdown tick (display only)
+    setInterval(function () {
+      if (!discEnds) return;
+      var c = document.getElementById('pdisc'); if (!c) return;
+      var ms = discEnds - Date.now();
+      c.textContent = fmtP(ms);
+      if (ms <= 0) c.style.color = 'var(--accent)';
+    }, 1000);
+  })();
+  </script>
+</body>
+</html>

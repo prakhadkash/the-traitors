@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>The Traitors · Office Edition — Prototype Map</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:      oklch(0.145 0.022 40);
+      --surface: oklch(0.195 0.026 42);
+      --surface-2: oklch(0.245 0.03 44);
+      --fg:      oklch(0.94 0.02 78);
+      --muted:   oklch(0.63 0.03 58);
+      --border:  oklch(0.305 0.03 44);
+      --accent:  oklch(0.50 0.17 25);    /* crimson robe — brand + primary action + traitor */
+
+      /* functional semantics — the secrecy system, never decorative */
+      --gold:    oklch(0.78 0.125 80);   /* gold logo / candle — shield / host */
+      --crimson: oklch(0.50 0.17 25);    /* crimson — traitor / murder */
+      --slate:   oklch(0.68 0.065 250);  /* steel — one-player secret */
+      --parchment: oklch(0.90 0.035 80); /* aged letter */
+
+      --accent-soft: color-mix(in oklch, var(--accent) 16%, transparent);
+      --gold-soft:   color-mix(in oklch, var(--gold) 16%, transparent);
+      --crimson-soft:color-mix(in oklch, var(--crimson) 20%, transparent);
+      --slate-soft:  color-mix(in oklch, var(--slate) 16%, transparent);
+      --fg-soft:     color-mix(in oklch, var(--fg) 6%, transparent);
+
+      --font-display: 'Cinzel', 'Iowan Old Style', Georgia, serif;
+      --font-serif: 'Cormorant Garamond', 'Iowan Old Style', 'Palatino', Georgia, serif;
+      --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      --font-mono: ui-monospace, 'JetBrains Mono', 'SF Mono', Menlo, monospace;
+
+      --container: 1120px;
+      --radius: 10px;
+      --radius-lg: 16px;
+    }
+    *,*::before,*::after { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--fg);
+      font-family: var(--font-body); font-size: 16px; line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      background-image:
+        radial-gradient(1000px 540px at 50% -12%, color-mix(in oklch, var(--gold) 12%, transparent), transparent 58%),
+        radial-gradient(760px 660px at 112% 18%, color-mix(in oklch, var(--accent) 22%, transparent), transparent 56%),
+        radial-gradient(760px 660px at -10% 22%, color-mix(in oklch, var(--accent) 17%, transparent), transparent 56%),
+        radial-gradient(1200px 700px at 50% 120%, color-mix(in oklch, var(--gold) 7%, transparent), transparent 58%);
+      background-attachment: fixed;
+    }
+    a { color: inherit; text-decoration: none; }
+    svg { display: block; }
+    .container { max-width: var(--container); margin-inline: auto; padding-inline: 32px; }
+    .mono { font-family: var(--font-mono); }
+    .eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); margin: 0; }
+
+    /* header */
+    .masthead { padding: 26px 0; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 5;
+      background: color-mix(in oklch, var(--bg) 88%, transparent); backdrop-filter: blur(14px); }
+    .masthead-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .seal { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+      background: radial-gradient(circle at 35% 30%, color-mix(in oklch, var(--crimson) 70%, black), color-mix(in oklch, var(--crimson) 40%, black));
+      box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--gold) 40%, transparent), 0 2px 8px rgba(0,0,0,.4); }
+    .seal svg { width: 16px; height: 16px; color: var(--gold); }
+    .brand-name { font-family: var(--font-display); font-size: 15px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+    .brand-name b { color: var(--accent); font-weight: 700; }
+    .masthead .meta { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+
+    /* hero */
+    .hero { padding: clamp(56px, 10vw, 120px) 0 clamp(40px,6vw,72px); }
+    .hero h1 { font-family: var(--font-serif); font-weight: 600; font-size: clamp(46px, 7vw, 90px); line-height: 0.98; letter-spacing: -0.005em; margin: 18px 0 0; max-width: 15ch; }
+    .hero h1 em { font-style: italic; color: var(--accent); }
+    .hero .lead { font-size: 19px; color: var(--muted); max-width: 58ch; margin: 22px 0 0; }
+
+    /* legend of the secrecy system */
+    .legend { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 40px; }
+    .aud { border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; background: var(--surface); }
+    .aud .tag { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; display: inline-flex; align-items: center; gap: 7px; }
+    .aud .tag::before { content:''; width: 8px; height: 8px; border-radius: 2px; }
+    .aud p { margin: 8px 0 0; font-size: 13px; color: var(--muted); line-height: 1.45; }
+    .aud.public .tag { color: var(--fg); } .aud.public .tag::before { background: var(--fg); }
+    .aud.traitor .tag { color: var(--crimson); } .aud.traitor .tag::before { background: var(--crimson); }
+    .aud.host .tag { color: var(--gold); } .aud.host .tag::before { background: var(--gold); }
+    .aud.player .tag { color: var(--slate); } .aud.player .tag::before { background: var(--slate); }
+
+    /* surfaces grid */
+    .surfaces { padding: clamp(40px,7vw,80px) 0 100px; }
+    .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; border-top: 1px solid var(--fg); padding-top: 18px; margin-bottom: 34px; }
+    .section-head h2 { font-family: var(--font-serif); font-weight: 600; font-size: 34px; margin: 0; letter-spacing: -0.005em; }
+    .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .surf-card { display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); padding: 26px; transition: border-color .18s ease, transform .12s ease, background .18s ease; }
+    .surf-card:hover { border-color: var(--accent); transform: translateY(-2px); background: var(--surface-2); }
+    .surf-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .surf-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    .surf-idx { font-family: var(--font-mono); font-size: 12px; color: var(--muted); letter-spacing: 0.1em; }
+    .surf-card h3 { font-family: var(--font-serif); font-weight: 600; font-size: 26px; margin: 0 0 8px; letter-spacing: -0.005em; }
+    .surf-card p { margin: 0; color: var(--muted); font-size: 14.5px; line-height: 1.5; flex: 1; }
+    .surf-open { margin-top: 20px; display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); }
+    .surf-open::after { content: '→'; transition: transform .15s ease; }
+    .surf-card:hover .surf-open::after { transform: translateX(3px); }
+    .chip { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); }
+    .chip.host { color: var(--gold); border-color: color-mix(in oklch, var(--gold) 40%, var(--border)); }
+    .chip.player { color: var(--slate); border-color: color-mix(in oklch, var(--slate) 40%, var(--border)); }
+    .chip.public { color: var(--fg); border-color: color-mix(in oklch, var(--fg) 26%, var(--border)); }
+
+    .loop { margin-top: 26px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+    .loop b { color: var(--fg); font-weight: 600; }
+    .loop .arw { color: var(--accent); }
+
+    .pagefoot { border-top: 1px solid var(--border); padding: 34px 0; color: var(--muted); font-size: 13px; }
+    .pagefoot .row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+
+    @media (max-width: 820px) {
+      .legend { grid-template-columns: 1fr 1fr; }
+      .cards { grid-template-columns: 1fr; }
+    }
+    /* dagger motif — screen-blended, angled per surface */
+    body::before {
+      content:''; position: fixed; top: 50%; left: 50%;
+      width: min(58vh, 520px); height: min(96vh, 900px);
+      transform: translate(-50%,-50%) rotate(16deg) translateX(240px);
+      background: url("ChatGPT-Image-Aug-26_-2026_-01_43_10-AM.png") center / contain no-repeat;
+      opacity: .15; mix-blend-mode: screen; pointer-events: none; z-index: 0;
+      -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
+      mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
+    }
+    .masthead, main, .pagefoot { position: relative; z-index: 1; }
+  </style>
+</head>
+<body>
+  <header class="masthead" data-od-id="masthead">
+    <div class="container masthead-inner">
+      <div class="brand">
+        <span class="seal" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l7 3v5c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6z"/></svg>
+        </span>
+        <span class="brand-name">The <b>Traitors</b> · Office Edition</span>
+      </div>
+      <span class="meta">PROTOTYPE MAP · v0.1</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" data-od-id="hero">
+      <div class="container">
+        <p class="eyebrow">A phase machine · a secret ballot box · a visibility-filtered log</p>
+        <h1>The office plays. The app just keeps the <em>secrets</em>.</h1>
+        <p class="lead">Async social deduction for a real office, run over days. Talk happens at desks. This holds only what must stay hidden — who is a traitor, who holds the shield, how people voted before the reveal. Every event below is stamped with exactly who is allowed to see it.</p>
+
+        <div class="legend" data-od-id="audience-legend">
+          <div class="aud public">
+            <span class="tag">Public</span>
+            <p>The whole game sees it. Banishments, "nobody died", the pot.</p>
+          </div>
+          <div class="aud traitor">
+            <span class="tag">Traitors</span>
+            <p>Only the traitors. Each other's names, the murder they chose.</p>
+          </div>
+          <div class="aud host">
+            <span class="tag">Host</span>
+            <p>The host alone. True roles, why a murder failed, live vote progress.</p>
+          </div>
+          <div class="aud player">
+            <span class="tag">One player</span>
+            <p>A single seat. Your role, your shield — told to nobody else.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="surfaces" data-od-id="surfaces">
+      <div class="container">
+        <div class="section-head">
+          <h2>Five surfaces</h2>
+          <span class="mono" style="font-size:12px;color:var(--muted);letter-spacing:.08em">OPEN ANY SCREEN →</span>
+        </div>
+
+        <div class="cards">
+          <a class="surf-card" href="landing.html" data-od-id="card-landing">
+            <div class="surf-top"><span class="surf-idx">01</span><span class="chip public">Public</span></div>
+            <h3>Landing</h3>
+            <p>Name a game, deal the roles randomly, walk away with a host link. The one page anyone who isn't playing yet ever sees.</p>
+            <span class="surf-open">Open landing</span>
+          </a>
+
+          <a class="surf-card" href="host-console.html" data-od-id="card-host">
+            <div class="surf-top"><span class="surf-idx">02</span><span class="chip host">Host</span></div>
+            <h3>Host console</h3>
+            <p>The control room. Roster with true roles, the phase-advance button, mission &amp; pot &amp; shield entry, vote progress without a tally, tie-break, the full audience-tagged log, and override tools.</p>
+            <span class="surf-open">Open console</span>
+          </a>
+
+          <a class="surf-card" href="player-console.html" data-od-id="card-player">
+            <div class="surf-top"><span class="surf-idx">03</span><span class="chip player">One player</span></div>
+            <h3>Player console</h3>
+            <p>A phone glanced at from a desk. Current phase and what's expected of you, your secret role, your shield if you hold one, the ballot when it opens, the pot, the public timeline. Polls every 5 seconds.</p>
+            <span class="surf-open">Open player view</span>
+          </a>
+
+          <a class="surf-card" href="join.html" data-od-id="card-join">
+            <div class="surf-top"><span class="surf-idx">04</span><span class="chip public">Public</span></div>
+            <h3>Join page</h3>
+            <p>Claim a seat from an invite link, signed in with Discord. Before the deal, nobody — not even you — knows a thing.</p>
+            <span class="surf-open">Open join</span>
+          </a>
+
+          <a class="surf-card" href="discord.html" data-od-id="card-discord">
+            <div class="surf-top"><span class="surf-idx">05</span><span class="chip public">Public</span></div>
+            <h3>Discord client</h3>
+            <p>The same game, driven by slash commands and private DMs — for the offices that already live in a server all day.</p>
+            <span class="surf-open">Open Discord view</span>
+          </a>
+
+          <div class="surf-card" data-od-id="card-loop" style="cursor:default">
+            <div class="surf-top"><span class="surf-idx">—</span><span class="chip">Host advances manually</span></div>
+            <h3>The loop</h3>
+            <p>The host moves the game by hand — never a timer. Discussion is deliberate dead air.</p>
+            <div class="loop">
+              <b>Mission</b><span class="arw">→</span><b>Discussion</b><span class="arw">→</span><b>Round table</b><span class="arw">→</span><b>Reveal</b><span class="arw">→</span><b>Night</b><span class="arw">↺</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pagefoot" data-od-id="footer">
+    <div class="container row">
+      <span>The Traitors · Office Edition — interactive prototype</span>
+      <span class="mono">Faithful win at 0 traitors · Traitors win the moment traitors ≥ faithful</span>
+    </div>
+  </footer>
+</body>
+</html>
