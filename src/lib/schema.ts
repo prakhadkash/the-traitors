@@ -165,6 +165,17 @@ export const missions = pgTable("missions", {
     .notNull()
     .references(() => rounds.id, { onDelete: "cascade" }),
   title: text("title").notNull(),
+  /**
+   * What the room is being asked to do, written before they do it. Null on a
+   * mission the host only recorded afterwards, which is how every mission
+   * worked before briefing existed.
+   */
+  brief: text("brief"),
+  /**
+   * The traitors' own orders for the same mission. Never leaves the server for
+   * anyone else — see missionFor().
+   */
+  traitor_brief: text("traitor_brief"),
   pot_delta: integer("pot_delta").notNull().default(0),
   shield_to: uuid("shield_to").references(() => players.id, { onDelete: "set null" }),
   created_at: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

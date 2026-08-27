@@ -1,7 +1,7 @@
 import { and, asc, count, desc, eq, exists, isNull, sql } from "drizzle-orm";
 import { db } from "./db";
 import { eventsFor } from "./events";
-import { games, players, rounds, shields, murders, votes } from "./schema";
+import { events, games, missions, players, rounds, shields, murders, votes } from "./schema";
 import type { Game, GameEvent, Player, PublicPlayer, Viewer } from "./types";
 
 /* ------------------------------------------------------------------ *
@@ -194,9 +194,55 @@ export async function counts(game: Game) {
   return row;
 }
 
+/**
+ * This round's mission, filtered for who is asking.
+ *
+ * The traitors' orders are a secret of exactly the same kind as a role, and
+ * they are filtered here for the same reason the roster is: a component that
+ * receives them and declines to render them is one careless edit away from a
+ * ruined game. A faithful player's payload never contains the string.
+ */
+export async function missionFor(viewer: Viewer, game: Game) {
+  const [row] = await db
+    .select({
+      title: missions.title,
+      brief: missions.brief,
+      traitor_brief: missions.traitor_brief,
+      pot_delta: missions.pot_delta,
+    })
+    .from(missions)
+    .innerJoin(rounds, eq(rounds.id, missions.round_id))
+    .where(and(eq(rounds.game_id, game.id), eq(rounds.number, game.round_no)));
+
+  if (!row?.brief) return null;
+
+  const isTraitor =
+    viewer.kind === "player" &&
+    viewer.player.role === "TRAITOR" &&
+    viewer.player.status === "ALIVE";
+
+  return {
+    title: row.title,
+    brief: row.brief,
+    pot_delta: row.pot_delta,
+    // The host writes it, the traitors read it, nobody else learns it exists.
+    traitor_brief: viewer.kind === "host" || isTraitor ? row.traitor_brief : undefined,
+  };
+}
+
+/** The public half of the mission, for the screen the whole room is watching. */
+export async function missionForRoom(game: Game) {
+  const [row] = await db
+    .select({ title: missions.title, brief: missions.brief })
+    .from(missions)
+    .innerJoin(rounds, eq(rounds.id, missions.round_id))
+    .where(and(eq(rounds.game_id, game.id), eq(rounds.number, game.round_no)));
+  return row?.brief ? { title: row.title, brief: row.brief } : null;
+}
+
 /** One assembled payload per dashboard. The route and the page share this. */
 export async function gameState(viewer: Viewer, game: Game) {
-  const [roster, tally, vote, timeline, shield, murder, count, mine] = await Promise.all([
+  const [roster, tally, vote, timeline, shield, murder, count, mine, mission] = await Promise.all([
     rosterFor(viewer, game),
     tallyFor(viewer, game),
     myVote(viewer, game),
@@ -205,6 +251,7 @@ export async function gameState(viewer: Viewer, game: Game) {
     viewer.kind === "host" ? pendingMurder(game) : Promise.resolve(null),
     viewer.kind === "host" ? counts(game) : Promise.resolve(null),
     myShield(viewer, game),
+    missionFor(viewer, game),
   ]);
 
   return {
@@ -227,6 +274,7 @@ export async function gameState(viewer: Viewer, game: Game) {
     } : null,
     roster,
     tally,
+    mission,
     my_vote: vote,
     timeline: timeline as GameEvent[],
     host: viewer.kind === "host" ? { shield, murder, counts: count } : null,
@@ -275,3 +323,80 @@ export async function seatCount(gameId: string): Promise<number> {
 }
 
 export type { Player };
+
+/* ------------------------------------------------------------------ *
+ * The table view. A second screen the host projects into the room, so
+ * everyone watches the same thing. It never gets the host payload:
+ * gameState(host) carries `role` and `token` for every seat, and this
+ * runs on a wall. Its own query, its own columns, filtered here.
+ * ------------------------------------------------------------------ */
+
+/**
+ * `has_voted` is the one per-seat fact this may carry. It is already public
+ * in the room — you can see someone put their phone down — and it is what
+ * makes the round table tense. The vote itself never comes near this payload;
+ * the tally arrives only through tallyFor(), which refuses until the reveal.
+ */
+export async function tableState(game: Game) {
+  const [seats, tally, mission] = await Promise.all([
+    db
+      .select({
+        id: players.id,
+        display_name: players.display_name,
+        status: players.status,
+        seat_no: players.seat_no,
+        has_voted: sql<boolean>`${exists(
+          db
+            .select({ one: sql`1` })
+            .from(votes)
+            .innerJoin(rounds, eq(rounds.id, votes.round_id))
+            .where(
+              and(
+                eq(votes.voter_id, players.id),
+                eq(rounds.game_id, game.id),
+                eq(rounds.number, game.round_no),
+              ),
+            ),
+        )}`,
+      })
+      .from(players)
+      .where(eq(players.game_id, game.id))
+      .orderBy(asc(players.seat_no)),
+    tallyFor({ kind: "host", game_id: game.id }, game),
+    missionForRoom(game),
+  ]);
+
+  return {
+    game: {
+      id: game.id,
+      name: game.name,
+      phase: game.phase,
+      round_no: game.round_no,
+      pot: game.pot,
+      outcome: game.outcome,
+      discussion_ends_at: game.config?.discussion_ends_at ?? null,
+    },
+    seats,
+    tally,
+    mission,
+  };
+}
+
+export type TableState = Awaited<ReturnType<typeof tableState>>;
+export type TableSeat = TableState["seats"][number];
+
+/**
+ * A cheap token that changes whenever anything about a game changes.
+ *
+ * Every mutation in this app appends to the event log — that is the whole
+ * point of the log — so the newest event id is a complete change marker for
+ * the game. The stream endpoint watches this instead of rebuilding a whole
+ * dashboard payload just to find out nothing happened.
+ */
+export async function changeToken(gameId: string): Promise<string> {
+  const [row] = await db
+    .select({ latest: sql<string | null>`max(${events.id})::text` })
+    .from(events)
+    .where(eq(events.game_id, gameId));
+  return row?.latest ?? "0";
+}

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { gameState, hostViewer, playerViewer } from "@/lib/queries";
 import { isGameOwner } from "@/lib/auth/session";
+import { devOpen } from "@/lib/dev";
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +20,7 @@ export async function GET(req: Request) {
 
   // Host state is owner-only; the token alone no longer grants it. Player state
   // stays token-authenticated — players never sign in.
-  if (as === "host" && !(await isGameOwner(found.game))) {
+  if (as === "host" && !devOpen(found.game) && !(await isGameOwner(found.game))) {
     return NextResponse.json({ error: "Not your game." }, { status: 403 });
   }
 

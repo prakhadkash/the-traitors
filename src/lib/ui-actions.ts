@@ -1,7 +1,7 @@
 "use server";
 
 import {
-  addPlayer, advancePhase, assignRoles, castVote, hostOverride, recordMission,
+  addPlayer, advancePhase, assignRoles, briefMission, castVote, hostOverride, recordMission,
   removePlayer, setDiscussionTimer, submitMurder, tieBreakOptions,
 } from "./actions";
 import type { Phase } from "./types";
@@ -40,6 +40,13 @@ export async function uiRemovePlayer(hostToken: string, playerId: string) {
 
 export async function uiAssignRoles(hostToken: string) {
   return attempt(async () => { await assignRoles(hostToken); return null; });
+}
+
+export async function uiBriefMission(
+  hostToken: string,
+  args: { title: string; brief: string; traitorBrief?: string | null },
+) {
+  return attempt(async () => { await briefMission(hostToken, args); return null; });
 }
 
 export async function uiRecordMission(
