@@ -16,13 +16,38 @@ export const LEGAL_TRANSITIONS: Record<Phase, Phase[]> = {
   FINISHED: [],
 };
 
-export function canAdvance(from: Phase, to: Phase) {
-  return LEGAL_TRANSITIONS[from].includes(to);
+/** Everything a legal move depends on. Deliberately not the whole game row. */
+export type Standing = { phase: Phase; round_no: number };
+
+/**
+ * Round one has nothing to discuss. Nobody has been murdered, no tally has
+ * been read out, and the only shared fact is who turned up — so a discussion
+ * held there is twenty minutes of people saying they have a good feeling
+ * about each other. The first mission goes straight to the round table, and
+ * discussion earns its place from round two, once there is a body to argue
+ * about.
+ */
+export function legalMoves(at: Standing): Phase[] {
+  if (at.phase === "MISSION" && at.round_no <= 1) return ["ROUND_TABLE"];
+  return LEGAL_TRANSITIONS[at.phase];
+}
+
+export function canAdvance(at: Standing, to: Phase) {
+  return legalMoves(at).includes(to);
 }
 
 /** The next phase in the ordinary loop, ignoring win conditions. */
-export function nextPhase(from: Phase): Phase | null {
-  return LEGAL_TRANSITIONS[from][0] ?? null;
+export function nextPhase(at: Standing): Phase | null {
+  return legalMoves(at)[0] ?? null;
+}
+
+/**
+ * The phases a given round actually walks through, for the "phase n of m"
+ * counter. Round one is a phase shorter than the rest.
+ */
+export function roundLoop(round_no: number): Phase[] {
+  const loop: Phase[] = ["MISSION", "DISCUSSION", "ROUND_TABLE", "REVEAL", "NIGHT"];
+  return round_no <= 1 ? loop.filter((p) => p !== "DISCUSSION") : loop;
 }
 
 type PhaseCopy = { label: string; host: string; player: string };

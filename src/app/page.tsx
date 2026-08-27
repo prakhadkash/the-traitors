@@ -212,6 +212,12 @@ function SignedOut({ authError }: { authError: boolean }) {
                   a murder failed. Never share this login.
                 </span>
               </div>
+
+              {/* The screen the room watches, on invented players. No sign-in,
+                  because there is no game behind it to protect. */}
+              <p className="muted" style={{ fontSize: 13, margin: "20px 0 0" }}>
+                Curious what the room sees? <a className="backlink" href="/preview">Walk the table →</a>
+              </p>
             </div>
           </section>
         </div>

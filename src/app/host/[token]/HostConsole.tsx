@@ -2,19 +2,16 @@
 
 import { useEffect, useState, useTransition } from "react";
 import {
-  uiAddPlayer, uiAdvance, uiAssignRoles, uiOverride, uiRecordMission,
+  uiAddPlayer, uiAdvance, uiAssignRoles, uiBriefMission, uiOverride, uiRecordMission,
   uiRemovePlayer, uiSetDiscussionTimer,
 } from "@/lib/ui-actions";
 import type { Result } from "@/lib/ui-actions";
 import { HostLog } from "@/app/components/HostLog";
 import { usePolledState } from "@/app/components/usePolledState";
 import { CopyIcon, LockIcon, Motif, Seal, ShieldIcon, initials } from "@/app/components/ui";
-import { LEGAL_TRANSITIONS } from "@/lib/phases";
+import { legalMoves, roundLoop } from "@/lib/phases";
 import type { GameState } from "@/lib/queries";
 import type { Phase, PublicPlayer } from "@/lib/types";
-
-/** The five phases of the loop, in order, for the "PHASE n / 5" counter. */
-const LOOP: Phase[] = ["MISSION", "DISCUSSION", "ROUND_TABLE", "REVEAL", "NIGHT"];
 
 const STAGE: Record<Phase, { name: string; what: string; aud: string }> = {
   LOBBY: {
@@ -49,7 +46,7 @@ const STAGE: Record<Phase, { name: string; what: string; aud: string }> = {
   },
   ENDGAME: {
     name: "Endgame",
-    what: "Four remain. Run the greed vote: end it here and split the pot, or send them back to the round table to banish once more.",
+    what: "Four remain. Put the greed vote to the room, then end it — the pot splits between whoever is still faithful.",
     aud: "The greed vote",
   },
   FINISHED: {
@@ -59,27 +56,78 @@ const STAGE: Record<Phase, { name: string; what: string; aud: string }> = {
   },
 };
 
+/**
+ * What each phase is *for*, expressed as what the console shows. A host running
+ * this on a screen in front of a room needs one thing in front of them at a
+ * time; everything else is a spoiler risk at worst and noise at best.
+ */
+type RosterMode = "seats" | "roles" | "votes" | "final";
+
+const FOCUS: Record<Phase, {
+  roster: RosterMode;
+  census: boolean;
+  /** The pot card. The topbar chip carries the number in every other phase. */
+  pot: boolean;
+  log: boolean;
+}> = {
+  LOBBY:       { roster: "seats", census: false, pot: false, log: false },
+  MISSION:     { roster: "roles", census: true,  pot: true,  log: false },
+  DISCUSSION:  { roster: "roles", census: true,  pot: false, log: false },
+  // Mid-vote the split is the one number that shouldn't be on screen, and the
+  // only question is who we're still waiting on.
+  ROUND_TABLE: { roster: "votes", census: false, pot: false, log: false },
+  REVEAL:      { roster: "roles", census: true,  pot: false, log: false },
+  NIGHT:       { roster: "roles", census: true,  pot: false, log: false },
+  ENDGAME:     { roster: "roles", census: true,  pot: true,  log: false },
+  FINISHED:    { roster: "final", census: true,  pot: true,  log: true  },
+};
+
+const ROSTER_COPY: Record<RosterMode, { title: string; sub: string }> = {
+  seats: { title: "Seats taken", sub: "Nothing dealt yet" },
+  roles: { title: "The round table", sub: "True roles \u00b7 host only" },
+  votes: { title: "Who has voted", sub: "Never who they picked" },
+  final: { title: "Everyone, revealed", sub: "The whole truth" },
+};
+
+/** One advance control, in one place, named for where it takes you. */
+const ADVANCE: Partial<Record<Phase, string>> = {
+  MISSION: "Begin the mission \u2192",
+  DISCUSSION: "Open the discussion \u2192",
+  ROUND_TABLE: "To the round table \u2192",
+  REVEAL: "Open the tally \u2192",
+  NIGHT: "Nightfall \u2192",
+  ENDGAME: "To the endgame \u2192",
+  FINISHED: "End the game \u2192",
+};
+
 export function HostConsole({ token, initial, origin }: {
   token: string; initial: GameState; origin: string;
 }) {
-  const [state] = usePolledState(token, "host", initial);
+  const [state, , refresh] = usePolledState(token, "host", initial);
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [tied, setTied] = useState<{ id: string; name: string }[]>([]);
   const [menu, setMenu] = useState<string | null>(null);
 
-  const { game, roster, host, tally, timeline } = state;
+  const { game, roster, host, timeline } = state;
   const phase = game.phase as Phase;
-  const alive = roster.filter((p) => p.status === "ALIVE");
-  const next = LEGAL_TRANSITIONS[phase] ?? [];
+  const next = legalMoves(game);
   const stage = STAGE[phase];
-  const loopIx = LOOP.indexOf(phase);
+  const focus = FOCUS[phase];
+  const loop = roundLoop(game.round_no);
+  const loopIx = loop.indexOf(phase);
 
+  /**
+   * The actions return whether they worked, not what the game now looks like,
+   * so pull the new state straight after rather than waiting on the stream.
+   * Without this the host adds a player and watches nothing happen.
+   */
   const run = (fn: () => Promise<Result<unknown>>) => {
     setError(null);
     start(async () => {
       const r = await fn();
-      if (!r.ok) setError(r.message);
+      if (!r.ok) { setError(r.message); return; }
+      await refresh();
     });
   };
 
@@ -94,6 +142,7 @@ export function HostConsole({ token, initial, origin }: {
       const r = await uiAdvance(token, "REVEAL", tieBreak);
       if (!r.ok) { setError(r.message); return; }
       setTied(r.value.tied);
+      await refresh();
     });
   };
 
@@ -114,18 +163,42 @@ export function HostConsole({ token, initial, origin }: {
           {game.round_no > 0 && (
             <span className="roundtag">Round <b>{game.round_no}</b></span>
           )}
+          {game.pot > 0 && (
+            <span className="potchip">Pot <b>{game.pot}</b></span>
+          )}
           <span className="phasechip"><span className="dot" />{stage.name}</span>
+          {/* The room's screen. Its own window, so the host can throw it at the
+              projector and keep this console — which shows every role — on the
+              laptop where it belongs. */}
+          <a
+            className="btn"
+            href={`/host/${token}/table`}
+            target="_blank"
+            rel="noopener"
+          >
+            Table view ↗
+          </a>
+          {/* Same screen, invented players — safe to open in front of anyone. */}
+          <a className="btn btn-sm" href="/preview" target="_blank" rel="noopener">
+            Preview
+          </a>
           <CopyButton
             label="Copy host link"
             value={`${origin}/host/${token}`}
           />
-          {next.length > 0 && (
+          {/* Nothing to advance to in the lobby — dealing the roles is what
+              moves the game on, and that button lives in the stage. */}
+          {phase !== "LOBBY" && next.length > 0 && (
             <button
               className="btn btn-primary"
-              disabled={pending || phase === "LOBBY"}
-              onClick={() => run(() => uiAdvance(token, next[0]))}
+              disabled={pending}
+              onClick={() =>
+                // The round table advance has to go through the tie-break path,
+                // or a tied vote fails silently.
+                phase === "ROUND_TABLE" ? openTally() : run(() => uiAdvance(token, next[0]))
+              }
             >
-              Advance phase →
+              {ADVANCE[next[0]] ?? "Advance phase →"}
             </button>
           )}
         </div>
@@ -137,49 +210,7 @@ export function HostConsole({ token, initial, origin }: {
       {menu && <div className="menu-backdrop" onClick={() => setMenu(null)} />}
 
       <main className="host-wrap">
-        {/* ---------------------------- roster ---------------------------- */}
-        <section className="card card-flush">
-          <div className="card-h">
-            <h2>The round table</h2>
-            <span className="sub">True roles · host only</span>
-          </div>
-
-          {host?.counts && (
-            <div className="census">
-              <span className="c faith"><b>{host.counts.faithful}</b> Faithful</span>
-              <span className="c trait"><b>{host.counts.traitors}</b> Traitors</span>
-              <span className="c out"><b>{roster.length - host.counts.alive}</b> Out</span>
-            </div>
-          )}
-
-          {roster.length === 0 ? (
-            <div className="card-b">
-              <p className="muted" style={{ margin: 0, fontSize: 14 }}>
-                Nobody has taken a seat yet. Share the invite link in the panel opposite.
-              </p>
-            </div>
-          ) : (
-            <ul className="roster">
-              {roster.map((p) => (
-                <RosterRow
-                  key={p.id}
-                  p={p}
-                  phase={phase}
-                  shieldedId={host?.shield?.player_id ?? null}
-                  open={menu === p.id}
-                  onToggle={() => setMenu(menu === p.id ? null : p.id)}
-                  onAct={(kind) => {
-                    setMenu(null);
-                    if (kind === "remove") return run(() => uiRemovePlayer(token, p.id));
-                    run(() => uiOverride(token, { kind, playerId: p.id }));
-                  }}
-                />
-              ))}
-            </ul>
-          )}
-        </section>
-
-        {/* --------------------------- right rail -------------------------- */}
+        {/* -------------------- what to do, right now -------------------- */}
         <div className="stack" style={{ gap: 22 }}>
           {game.outcome && (
             <div className={`win ${game.outcome.includes("traitors can no longer") ? "TRAITORS" : "FAITHFUL"}`}>
@@ -196,7 +227,7 @@ export function HostConsole({ token, initial, origin }: {
             <div className="card-h">
               <div>
                 <p className="stage-idx">
-                  {loopIx >= 0 ? `PHASE ${loopIx + 1} / 5` : stage.name.toUpperCase()}
+                  {loopIx >= 0 ? `PHASE ${loopIx + 1} / ${loop.length}` : stage.name.toUpperCase()}
                 </p>
                 <h2 className="stage-name">{stage.name}</h2>
               </div>
@@ -219,22 +250,124 @@ export function HostConsole({ token, initial, origin }: {
             </div>
           </section>
 
-          <section className="card">
-            <div className="potline">
-              <div>
-                <div className="lbl">The pot</div>
-                <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 3 }}>
-                  Real prize · keep it real or missions become homework
+          {/* Only where the number is actually in play — the mission that grows
+              it, and the endgame that splits it. */}
+          {focus.pot && (
+            <section className="card">
+              <div className="potline">
+                <div>
+                  <div className="lbl">The pot</div>
+                  <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 3 }}>
+                    Real prize · keep it real or missions become homework
+                  </div>
                 </div>
+                <div className="amt">{game.pot}</div>
               </div>
-              <div className="amt">{game.pot}</div>
-            </div>
-          </section>
+            </section>
+          )}
+        </div>
 
-          <HostLog events={timeline} />
+        {/* ------------------------- the room ------------------------- */}
+        <div className="stack" style={{ gap: 22 }}>
+          <RosterCard
+            mode={focus.roster}
+            census={focus.census ? host?.counts ?? null : null}
+            roster={roster}
+            phase={phase}
+            shieldedId={host?.shield?.player_id ?? null}
+            menu={menu}
+            setMenu={setMenu}
+            onAct={(p, kind) => {
+              setMenu(null);
+              if (kind === "remove") return run(() => uiRemovePlayer(token, p.id));
+              run(() => uiOverride(token, { kind, playerId: p.id }));
+            }}
+          />
+
+          <HostLog events={timeline} defaultOpen={focus.log} />
         </div>
       </main>
     </>
+  );
+}
+
+/* -------------------------------- roster ------------------------------- */
+
+function RosterCard({ mode, census, roster, phase, shieldedId, menu, setMenu, onAct }: {
+  mode: RosterMode;
+  census: { alive: number; traitors: number; faithful: number } | null;
+  roster: PublicPlayer[];
+  phase: Phase;
+  shieldedId: string | null;
+  menu: string | null;
+  setMenu: (id: string | null) => void;
+  onAct: (p: PublicPlayer, kind: Override) => void;
+}) {
+  const copy = ROSTER_COPY[mode];
+  const out = roster.filter((p) => p.status !== "ALIVE");
+
+  // Mid-vote the dead are irrelevant and the people still being waited on are
+  // the entire question — so they sort to the top and drop away as they lock.
+  const shown =
+    mode === "votes"
+      ? roster
+          .filter((p) => p.status === "ALIVE")
+          .sort(
+            (a, b) =>
+              Number(a.has_voted ?? false) - Number(b.has_voted ?? false) ||
+              a.seat_no - b.seat_no,
+          )
+      : roster;
+
+  return (
+    <section className="card card-flush">
+      <div className="card-h">
+        <h2>{copy.title}</h2>
+        <span className="sub">{copy.sub}</span>
+      </div>
+
+      {census && (
+        <div className="census">
+          <span className="c faith"><b>{census.faithful}</b> Faithful</span>
+          <span className="c trait"><b>{census.traitors}</b> Traitors</span>
+          <span className="c out"><b>{roster.length - census.alive}</b> Out</span>
+        </div>
+      )}
+
+      {shown.length === 0 ? (
+        <div className="card-b">
+          <p className="muted" style={{ margin: 0, fontSize: 14 }}>
+            Nobody has taken a seat yet. Share the invite link in the panel opposite.
+          </p>
+        </div>
+      ) : (
+        <ul className="roster">
+          {shown.map((p) => (
+            <RosterRow
+              key={p.id}
+              p={p}
+              mode={mode}
+              phase={phase}
+              shieldedId={shieldedId}
+              open={menu === p.id}
+              onToggle={() => setMenu(menu === p.id ? null : p.id)}
+              onAct={(kind) => onAct(p, kind)}
+            />
+          ))}
+        </ul>
+      )}
+
+      {mode === "seats" && shown.length > 0 && shown.length < 5 && (
+        <div className="roster-foot">
+          {5 - shown.length} more {5 - shown.length === 1 ? "seat" : "seats"} before you can deal.
+        </div>
+      )}
+      {mode === "votes" && out.length > 0 && (
+        <div className="roster-foot">
+          {out.length} no longer at the table, and not shown here.
+        </div>
+      )}
+    </section>
   );
 }
 
@@ -242,8 +375,9 @@ export function HostConsole({ token, initial, origin }: {
 
 type Override = "withdraw" | "revive" | "recruit" | "shield" | "unshield" | "remove";
 
-function RosterRow({ p, phase, shieldedId, open, onToggle, onAct }: {
+function RosterRow({ p, mode, phase, shieldedId, open, onToggle, onAct }: {
   p: PublicPlayer;
+  mode: RosterMode;
   phase: Phase;
   shieldedId: string | null;
   open: boolean;
@@ -251,12 +385,14 @@ function RosterRow({ p, phase, shieldedId, open, onToggle, onAct }: {
   onAct: (kind: Override) => void;
 }) {
   const dead = p.status !== "ALIVE";
-  const shielded = shieldedId === p.id;
-  const voting = phase === "ROUND_TABLE";
+  const voting = mode === "votes";
+  // Mid-vote this list answers one question, so it carries nothing else: no
+  // role tint, no role gloss, no shield. Only who has locked one in.
+  const shielded = shieldedId === p.id && !voting;
   const dealt = Boolean(p.role);
 
   return (
-    <li className={`p${p.role === "TRAITOR" ? " trait" : ""}${dead ? " dead" : ""}`}>
+    <li className={`p${p.role === "TRAITOR" && !voting ? " trait" : ""}${dead ? " dead" : ""}`}>
       <span className="av">{initials(p.display_name)}</span>
 
       <span className="pname">
@@ -266,6 +402,8 @@ function RosterRow({ p, phase, shieldedId, open, onToggle, onAct }: {
             <span className="shield"><ShieldIcon /> Shield</span>
           ) : dead ? (
             p.status.charAt(0) + p.status.slice(1).toLowerCase()
+          ) : voting ? (
+            `Seat ${String(p.seat_no).padStart(2, "0")}`
           ) : p.role === "TRAITOR" ? (
             "Knows the other traitors"
           ) : p.role === "FAITHFUL" ? (
@@ -348,7 +486,15 @@ function Stage({ token, state, pending, tied, origin, run, openTally }: {
   }
 
   if (phase === "MISSION") {
-    return <MissionStage token={token} alive={alive} pending={pending} run={run} />;
+    return (
+      <MissionStage
+        token={token}
+        alive={alive}
+        mission={state.mission}
+        pending={pending}
+        run={run}
+      />
+    );
   }
 
   if (phase === "DISCUSSION") {
@@ -372,15 +518,13 @@ function Stage({ token, state, pending, tied, origin, run, openTally }: {
           <span className="vp-count"><b>{voted}</b> / {alive.length} locked</span>
         </div>
         <div className="vbar"><i style={{ width: `${pct}%` }} /></div>
-        <div className="pending">
-          {waiting.length ? (
-            waiting.map((p) => <span className="pill" key={p.id}>{p.display_name}</span>)
-          ) : (
+        {waiting.length === 0 && (
+          <div className="pending">
             <span className="pill" style={{ borderStyle: "solid", color: "var(--gold)" }}>
               All votes locked
             </span>
-          )}
-        </div>
+          </div>
+        )}
         <div className="secret-note" style={{ marginTop: 14 }}>
           <LockIcon />
           <span>
@@ -412,15 +556,6 @@ function Stage({ token, state, pending, tied, origin, run, openTally }: {
             </div>
           </div>
         )}
-
-        <button
-          className="btn btn-primary"
-          style={{ marginTop: 16, alignSelf: "flex-start" }}
-          disabled={pending}
-          onClick={() => openTally()}
-        >
-          Open the tally →
-        </button>
       </div>
     );
   }
@@ -445,8 +580,8 @@ function Stage({ token, state, pending, tied, origin, run, openTally }: {
         {tally && tally.length > 0 && <Tally rows={tally} />}
         {phase === "ENDGAME" && (
           <div className="note" style={{ marginTop: 16 }}>
-            Four remain. Put it to them: <b>end the game and split the pot</b>, or go back
-            to the round table and banish once more. Advance to whichever they choose.
+            Four remain. Put it to them out loud, then <b>end the game</b> — the pot splits
+            between whoever is still faithful when it stops.
           </div>
         )}
         {phase === "REVEAL" && (
@@ -598,27 +733,108 @@ function LobbyStage({ token, state, pending, origin, run }: {
 
 /* ------------------------------- mission ------------------------------- */
 
-function MissionStage({ token, alive, pending, run }: {
+function MissionStage({ token, alive, mission, pending, run }: {
   token: string;
   alive: PublicPlayer[];
+  mission: GameState["mission"];
   pending: boolean;
   run: (fn: () => Promise<Result<unknown>>) => void;
 }) {
   const [title, setTitle] = useState("");
+  const [brief, setBrief] = useState("");
+  const [orders, setOrders] = useState("");
   const [pot, setPot] = useState("");
   const [shield, setShield] = useState("");
 
+  const briefed = Boolean(mission?.brief);
+
   return (
-    <div className="stack" style={{ gap: 14 }}>
+    <div className="stack" style={{ gap: 18 }}>
+      {/* ---------------------------- brief ---------------------------- */}
+      {briefed ? (
+        <div className="brief-card">
+          <div className="brief-head">
+            <span className="eyebrow">Briefed to the room</span>
+            <span className="brief-title">{mission!.title}</span>
+          </div>
+          <p className="brief-body">{mission!.brief}</p>
+          {mission!.traitor_brief && (
+            <div className="brief-secret">
+              <LockIcon />
+              <div>
+                <b>Traitors only</b>
+                <p>{mission!.traitor_brief}</p>
+              </div>
+            </div>
+          )}
+          <div className="note" style={{ marginTop: 12 }}>
+            Everyone has this. Brief again below to correct it — it replaces the
+            first one rather than setting a second task.
+          </div>
+        </div>
+      ) : (
+        <div className="note">
+          Nothing has been handed out yet. Brief the mission and every player sees
+          it on their phone; the traitors get their own orders on top.
+        </div>
+      )}
+
       <div className="field">
-        <label htmlFor="task">What was the task?</label>
+        <label htmlFor="mtitle">Mission name</label>
         <input
-          id="task"
+          id="mtitle"
           value={title}
-          placeholder="e.g. Carried the all-hands deck across the floor"
+          placeholder="e.g. The long lunch"
           onChange={(e) => setTitle(e.target.value)}
         />
       </div>
+
+      <div className="field">
+        <label htmlFor="mbrief">The brief — everyone sees this</label>
+        <textarea
+          id="mbrief"
+          rows={3}
+          value={brief}
+          placeholder="What the room has to do, and what it is worth."
+          onChange={(e) => setBrief(e.target.value)}
+        />
+      </div>
+
+      <div className="field">
+        <label htmlFor="morders">The traitors&apos; orders — optional, traitors only</label>
+        <textarea
+          id="morders"
+          rows={2}
+          value={orders}
+          placeholder="Leave empty and the traitors simply get the brief above."
+          onChange={(e) => setOrders(e.target.value)}
+        />
+        <div className="secret-note" style={{ marginTop: 8 }}>
+          <LockIcon />
+          <span>
+            Delivered to living traitors only, on their own channel. It never
+            reaches a faithful player&apos;s screen, and it is filtered on the
+            server — not hidden in the page.
+          </span>
+        </div>
+      </div>
+
+      <button
+        className="btn btn-primary"
+        disabled={pending || !title.trim() || !brief.trim()}
+        onClick={() =>
+          run(async () => {
+            const r = await uiBriefMission(token, { title, brief, traitorBrief: orders || null });
+            if (r.ok) { setTitle(""); setBrief(""); setOrders(""); }
+            return r;
+          })
+        }
+      >
+        {briefed ? "Re-brief the room" : "Brief the room →"}
+      </button>
+
+      {/* --------------------------- record ---------------------------- */}
+      <div className="divider"><span>once the mission is over</span></div>
 
       <div className="field-row">
         <div className="field">
@@ -646,20 +862,21 @@ function MissionStage({ token, alive, pending, run }: {
 
       <button
         className="btn btn-gold"
-        disabled={pending || !title.trim()}
+        disabled={pending || (!briefed && !title.trim())}
         onClick={() =>
           run(async () => {
             const r = await uiRecordMission(token, {
-              title,
+              // A briefed mission keeps the name it was briefed under.
+              title: mission?.title ?? title,
               potDelta: Number(pot) || 0,
               shieldTo: shield || null,
             });
-            if (r.ok) { setTitle(""); setPot(""); setShield(""); }
+            if (r.ok) { setPot(""); setShield(""); }
             return r;
           })
         }
       >
-        Record the mission
+        Record what it was worth
       </button>
 
       <div className="note">
@@ -714,7 +931,7 @@ function DiscussionStage({ token, endsAt, pending, run }: {
         </div>
         <div className="note">
           Deliberate dead air, by design. The timer is only a nudge —{" "}
-          <b>the game moves when you advance</b>, never on the clock.
+          <b>the game moves when you send them on</b>, never on the clock.
         </div>
       </div>
     );
@@ -756,7 +973,7 @@ function DiscussionStage({ token, endsAt, pending, run }: {
       </div>
       <div className="note">
         Optional. Start a countdown players can watch on their phones. When talk runs its
-        course, hit <b>Advance phase</b> — the clock never advances the game for you.
+        course, send them <b>to the round table</b> — the clock never does it for you.
       </div>
     </div>
   );

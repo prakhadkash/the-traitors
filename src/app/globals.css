@@ -469,6 +469,11 @@ select { appearance: none; background-image: linear-gradient(45deg, transparent 
 .roundtag { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
 .roundtag b { color: var(--fg); }
 
+/* The pot lives in the topbar at every phase, so the pot *card* can be hidden
+   in the phases that have nothing to do with it. */
+.potchip { font-family: var(--font-mono); font-size: 12px; color: var(--muted); display: inline-flex; align-items: baseline; gap: 6px; }
+.potchip b { font-family: var(--font-serif); font-weight: 600; font-size: 16px; color: var(--gold); }
+
 .hostlink {
   display: inline-flex; align-items: center; gap: 8px;
   font-family: var(--font-mono); font-size: 12px; color: var(--muted);
@@ -481,7 +486,7 @@ select { appearance: none; background-image: linear-gradient(45deg, transparent 
 
 .host-wrap {
   max-width: 1360px; margin-inline: auto; padding: 26px 28px 80px;
-  display: grid; grid-template-columns: 1.35fr 1fr; gap: 22px; align-items: start;
+  display: grid; grid-template-columns: 1.15fr 1fr; gap: 22px; align-items: start;
   position: relative; z-index: 1;
 }
 @media (max-width: 1080px) { .host-wrap { grid-template-columns: 1fr; } }
@@ -605,6 +610,22 @@ select { appearance: none; background-image: linear-gradient(45deg, transparent 
 
 .countdown { font-family: var(--font-serif); font-weight: 600; font-size: 48px; line-height: 1; margin: 8px 0; }
 
+/* Collapsed by default in the playing phases: the log is a reference, not the
+   thing the host is doing right now. */
+.logcollapse {
+  display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 15px 20px; background: transparent; border: 0; cursor: pointer;
+  color: var(--muted); font: inherit; font-size: 13px; text-align: left;
+}
+.logcollapse:hover { color: var(--fg); }
+.logcollapse b { color: var(--fg); font-family: var(--font-serif); font-size: 16px; font-weight: 600; }
+.logcollapse .n { font-family: var(--font-mono); font-size: 11.5px; white-space: nowrap; }
+
+.roster-foot {
+  padding: 11px 20px; border-top: 1px solid var(--border);
+  font-family: var(--font-mono); font-size: 11.5px; color: var(--muted);
+}
+
 .logfilter { display: flex; gap: 6px; flex-wrap: wrap; }
 .logfilter button {
   font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .06em;
@@ -652,13 +673,61 @@ select { appearance: none; background-image: linear-gradient(45deg, transparent 
 
 .phone .card { padding: 18px; border-radius: 18px; box-shadow: 0 18px 44px -32px rgba(0,0,0,.8); }
 
-.phase-card {
-  border-color: color-mix(in oklch, var(--gold) 34%, var(--border));
-  background: linear-gradient(180deg, var(--gold-soft), transparent 70%), var(--surface);
-}
 .phase-name { font-family: var(--font-serif); font-weight: 600; font-size: 30px; line-height: 1; margin: 0; }
-.phase-step { font-family: var(--font-mono); font-size: 11px; color: var(--gold); letter-spacing: .1em; }
 .phase-what { margin: 12px 0 0; font-size: 14.5px; color: var(--fg); }
+
+/* The mission is the only thing the app asks a player to go and do away from
+   their phone, so it is the only card on the page that is lit: gold ground,
+   ink text, top of the column. Everything else here is dark by design, which
+   is what makes one gold card impossible to miss rather than merely loud. */
+.mission-card {
+  border-color: color-mix(in oklch, var(--gold) 70%, var(--border));
+  background:
+    radial-gradient(120% 120% at 8% -12%, oklch(0.93 0.075 92), transparent 58%),
+    linear-gradient(162deg, oklch(0.855 0.115 86), oklch(0.735 0.125 66));
+  color: oklch(0.24 0.05 52);
+  box-shadow:
+    0 24px 60px -30px oklch(0.55 0.12 70 / .9),
+    inset 0 1px 0 oklch(0.97 0.05 92 / .7);
+}
+.mission-card .klabel { color: oklch(0.37 0.07 50); }
+.mission-title {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: 26px;
+  line-height: 1.12;
+  color: oklch(0.20 0.055 45);
+}
+.mission-brief {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 18px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  color: oklch(0.26 0.045 50);
+}
+.mission-foot {
+  display: flex; align-items: baseline; justify-content: space-between;
+  margin-top: 16px; padding-top: 12px;
+  border-top: 1px solid oklch(0.42 0.08 60 / .32);
+  font-family: var(--font-mono); font-size: 11px;
+  letter-spacing: .12em; text-transform: uppercase;
+  color: oklch(0.38 0.07 52);
+}
+.mission-foot b {
+  font-family: var(--font-display); font-size: 22px;
+  letter-spacing: 0; color: oklch(0.21 0.06 45);
+}
+
+/* The traitors' half of the brief, on gold. A crimson wash over gold is
+   unreadable, so their orders arrive as a dark seal pressed into the page. */
+.mission-card .brief-secret {
+  border-color: oklch(0.44 0.15 26);
+  background: oklch(0.20 0.045 30);
+}
+.mission-card .brief-secret svg { color: oklch(0.72 0.16 30); }
+.mission-card .brief-secret b { color: oklch(0.77 0.15 32); }
+.mission-card .brief-secret p { color: oklch(0.93 0.02 78); }
 
 .role-card.faithful { border-color: color-mix(in oklch, var(--gold) 34%, var(--border)); }
 .role-card.traitor {
@@ -683,6 +752,54 @@ select { appearance: none; background-image: linear-gradient(45deg, transparent 
 }
 .ally b { font-size: 14px; }
 .ally .st { font-family: var(--font-mono); font-size: 11px; color: var(--muted); margin-left: auto; }
+
+/* The sealed identity card. Closed, it is the same card on every phone in the
+   room — the reveal is the only thing that differs, and it lasts exactly as
+   long as a thumb stays on the glass. */
+.id-card {
+  position: relative;
+  overflow: hidden;
+  display: block;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  transition: border-color .18s ease, background .18s ease, transform .12s ease;
+}
+.id-card:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.id-card.is-arming { transform: scale(.994); }
+
+.id-seal {
+  width: 46px; height: 46px; border-radius: 50%;
+  display: grid; place-items: center; margin-bottom: 12px;
+  border: 1px solid color-mix(in oklch, var(--gold) 30%, var(--border));
+  background: var(--fg-soft);
+  opacity: .85;
+}
+.id-seal svg { width: 24px; height: 24px; }
+
+.id-hint {
+  margin: 14px 0 0;
+  font-family: var(--font-mono); font-size: 10.5px;
+  letter-spacing: .14em; text-transform: uppercase; color: var(--muted);
+}
+
+/* Fills across the foot of the card while the press is being held, so the
+   wait reads as deliberate rather than as the card failing to open. */
+.id-fill {
+  position: absolute; left: 0; bottom: 0; height: 2px; width: 0;
+  background: var(--gold);
+}
+.id-card.is-arming .id-fill { width: 100%; transition: width 450ms linear; }
+
+@media (prefers-reduced-motion: reduce) {
+  .id-card.is-arming { transform: none; }
+}
 
 .shield-card {
   border-color: color-mix(in oklch, var(--gold) 45%, var(--border));
@@ -792,3 +909,503 @@ select { appearance: none; background-image: linear-gradient(45deg, transparent 
 .fate .fate-rule { margin-top: 12px; font-family: var(--font-mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--gold); }
 
 .menu-backdrop { position: fixed; inset: 0; z-index: 14; }
+
+/* ------------------------------------------------------------------ *
+ * The table stage — /host/<token>/table. A second screen, projected
+ * into the room. Everything here is sized for ten feet away, and
+ * nothing on it is a secret: the payload behind it carries no roles.
+ * ------------------------------------------------------------------ */
+
+.stage {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+/* Name plates. The scene writes `transform` on these every frame, so nothing
+   in here may set one — only the flat fallback, which the scene never touches. */
+.stage-labels { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+/* The room the camera is not in. Fades rather than unmounts, so the plates are
+   already in place when the camera arrives. */
+.stage-labels.is-away { opacity: 0; transition: opacity .45s ease; }
+
+.seat-label {
+  position: absolute;
+  top: 0; left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  white-space: nowrap;
+  transition: opacity .25s ease;
+  text-shadow: 0 2px 14px color-mix(in oklch, var(--bg) 90%, transparent);
+}
+
+.seat-name {
+  font-family: var(--font-display);
+  font-size: clamp(15px, 1.5vw, 26px);
+  letter-spacing: .04em;
+  color: var(--parchment);
+}
+
+.seat-fate {
+  font-family: var(--font-mono);
+  font-size: clamp(9px, .72vw, 12px);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.seat-label.is-voted  .seat-fate { color: var(--gold); }
+.seat-label.is-waiting .seat-fate { color: var(--muted); opacity: .75; }
+.seat-label.is-out    .seat-name {
+  color: var(--muted);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in oklch, var(--crimson) 70%, transparent);
+  text-decoration-thickness: 2px;
+}
+.seat-label.is-out .seat-fate { color: var(--crimson); }
+
+/* No WebGL: the ring becomes a plain wrap of plates. Same information,
+   no scene. */
+.stage-labels:has(.is-flat) {
+  position: absolute;
+  inset: auto 0 22vh 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 30px;
+  padding: 0 6vw;
+}
+.seat-label.is-flat { position: static; }
+
+.stage-chrome {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: clamp(20px, 3vw, 44px);
+  pointer-events: none;
+  text-align: center;
+}
+
+.stage-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: clamp(10px, .8vw, 13px);
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.stage-name { color: var(--gold); }
+
+.stage-mid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  padding-top: clamp(8px, 2vh, 28px);
+}
+
+.stage-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(34px, 5.2vw, 82px);
+  line-height: 1.02;
+  letter-spacing: .01em;
+  color: var(--fg);
+  text-shadow: 0 6px 40px color-mix(in oklch, var(--bg) 92%, transparent);
+}
+
+.stage-line {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(15px, 1.7vw, 28px);
+  color: var(--muted);
+  max-width: 24ch;
+}
+
+.stage-clock {
+  font-family: var(--font-mono);
+  font-size: clamp(40px, 7vw, 108px);
+  font-variant-numeric: tabular-nums;
+  color: var(--gold);
+  line-height: 1;
+  margin-top: .2em;
+}
+.stage-clock.is-done { color: var(--crimson); }
+
+.stage-count {
+  margin: .4em 0 0;
+  font-family: var(--font-mono);
+  font-size: clamp(13px, 1.2vw, 20px);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.stage-count b { color: var(--gold); font-weight: 600; }
+
+/* The tally sits over the table, so it needs its own ground to stand on —
+   otherwise the candlelight behind it eats the thin bars. */
+.stage-tally {
+  list-style: none;
+  margin: clamp(14px, 2.4vh, 30px) 0 0;
+  padding: clamp(12px, 1.6vh, 20px) clamp(16px, 2vw, 26px);
+  width: min(600px, 66vw);
+  display: grid;
+  gap: 8px;
+  border-radius: var(--radius-lg);
+  border: 1px solid color-mix(in oklch, var(--gold) 16%, transparent);
+  background: color-mix(in oklch, var(--bg) 82%, transparent);
+  backdrop-filter: blur(6px);
+  justify-items: center;
+}
+.stage-tally li {
+  display: grid;
+  grid-template-columns: max-content minmax(120px, 34vw) 2.4ch;
+  align-items: center;
+  gap: 14px;
+}
+.t-name {
+  font-family: var(--font-display);
+  font-size: clamp(14px, 1.3vw, 22px);
+  text-align: right;
+  color: var(--fg);
+}
+.t-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--fg) 9%, transparent);
+  position: relative;
+  overflow: hidden;
+}
+.t-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--w, 0%);
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--crimson), var(--gold));
+  animation: tally-fill .9s cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes tally-fill { from { width: 0; } }
+
+.t-n {
+  font-family: var(--font-mono);
+  font-size: clamp(13px, 1.1vw, 19px);
+  color: var(--gold);
+  text-align: left;
+}
+
+.stage-outcome {
+  margin: .6em 0 0;
+  font-family: var(--font-serif);
+  font-size: clamp(17px, 2vw, 32px);
+  color: var(--gold);
+}
+
+.stage-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.stage-pot-label {
+  font-family: var(--font-mono);
+  font-size: clamp(9px, .75vw, 12px);
+  letter-spacing: .24em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.stage-pot {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 3.4vw, 58px);
+  color: var(--gold);
+  line-height: 1;
+}
+
+.stage-exit {
+  position: absolute;
+  left: clamp(20px, 3vw, 44px);
+  bottom: clamp(20px, 3vw, 44px);
+  z-index: 4;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: .1em;
+  color: var(--muted);
+  text-decoration: none;
+  opacity: .35;
+  transition: opacity .2s ease;
+}
+.stage-exit:hover { opacity: 1; color: var(--gold); }
+
+@media (prefers-reduced-motion: reduce) {
+  .t-bar::after { animation: none; }
+}
+
+/* ------------------------------------------------------------------ *
+ * The preview rig — /preview. The only controls that exist anywhere
+ * on the stage, and they exist because this page has no game behind
+ * it to drive the screen. Never shown on the projected route.
+ * ------------------------------------------------------------------ */
+
+.preview-rig {
+  /* Top-left is the one corner the centred chrome never reaches: the title,
+     the tally and the pot all run down the middle, and the table sits below. */
+  position: absolute;
+  left: clamp(10px, 1.6vw, 20px);
+  top: clamp(56px, 8vh, 96px);
+  width: min(340px, calc(100vw - 32px));
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+  padding: 9px 12px;
+  border-radius: var(--radius-lg);
+  border: 1px solid color-mix(in oklch, var(--gold) 14%, transparent);
+  background: color-mix(in oklch, var(--bg) 86%, transparent);
+  backdrop-filter: blur(8px);
+  opacity: .34;
+  transition: opacity .2s ease;
+}
+/* Out of the way until you reach for it — this is still a screen you look at. */
+.preview-rig:hover,
+.preview-rig:focus-within { opacity: 1; }
+
+.preview-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+}
+
+.preview-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-left: 8px;
+}
+.preview-row .preview-label:first-child { margin-left: 0; }
+
+.preview-read {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--gold);
+  min-width: 5ch;
+  text-align: center;
+}
+
+.preview-chip {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: .06em;
+  color: var(--fg);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 5px 10px;
+  cursor: pointer;
+  transition: background .15s ease, border-color .15s ease, color .15s ease;
+}
+.preview-chip:hover { background: var(--surface-2); border-color: color-mix(in oklch, var(--gold) 40%, var(--border)); }
+.preview-chip:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+.preview-chip.is-on {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: oklch(0.24 0.04 60);
+}
+
+.preview-select {
+  flex: 0 0 auto;
+  max-width: 190px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--fg);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+.preview-select:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+
+.preview-chip { text-decoration: none; }
+
+.preview-note {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: .1em;
+  color: var(--muted);
+  opacity: .8;
+}
+
+/* ------------------------------------------------------------------ *
+ * Mission briefs. Written by the host, read by the room — and, for
+ * the traitors, one extra paragraph nobody else's screen contains.
+ * ------------------------------------------------------------------ */
+
+.brief-card {
+  border: 1px solid color-mix(in oklch, var(--gold) 26%, var(--border));
+  background: color-mix(in oklch, var(--gold) 5%, var(--surface));
+  border-radius: var(--radius);
+  padding: 14px 16px;
+}
+.brief-head { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; }
+.brief-title {
+  font-family: var(--font-display);
+  font-size: 19px;
+  color: var(--gold);
+  line-height: 1.2;
+}
+.brief-body {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 17px;
+  line-height: 1.45;
+  color: var(--fg);
+  white-space: pre-wrap;
+}
+
+/* The traitors' half. Carries the crimson the app uses nowhere except
+   for murder and betrayal, so it never reads as ordinary copy. */
+.brief-secret {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 11px 13px;
+  border-radius: var(--radius);
+  border: 1px solid color-mix(in oklch, var(--crimson) 42%, transparent);
+  background: var(--crimson-soft);
+}
+.brief-secret svg { width: 17px; height: 17px; flex: 0 0 auto; color: var(--crimson); margin-top: 2px; }
+.brief-secret b {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--crimson);
+  margin-bottom: 4px;
+}
+.brief-secret p {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--fg);
+}
+
+/* The same brief, sized for a wall. */
+.stage-brief {
+  margin-top: clamp(10px, 1.8vh, 22px);
+  max-width: min(760px, 66vw);
+  display: grid;
+  gap: 6px;
+}
+.stage-brief-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(17px, 1.9vw, 30px);
+  color: var(--gold);
+  letter-spacing: .02em;
+}
+.stage-brief-body {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(15px, 1.6vw, 26px);
+  line-height: 1.4;
+  color: var(--fg);
+  white-space: pre-wrap;
+}
+
+/* ------------------------------------------------------------------ *
+ * The dev harness — /dev. Deliberately plain: it is a workbench, not
+ * a surface anyone plays on, and it never ships.
+ * ------------------------------------------------------------------ */
+
+.dev-wrap { max-width: 1000px; margin: 0 auto; padding: 28px 20px 60px; position: relative; z-index: 1; }
+.dev-top h1 { font-family: var(--font-display); font-size: 26px; margin: 0 0 6px; color: var(--gold); }
+.dev-top p { margin: 0 0 22px; color: var(--muted); font-size: 13.5px; max-width: 62ch; }
+
+.dev-card {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin-bottom: 14px;
+}
+.dev-card h2 {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+}
+.dev-meta { font-family: var(--font-mono); font-size: 11px; letter-spacing: .06em; color: var(--muted); text-transform: none; }
+
+.dev-row { display: flex; align-items: flex-end; gap: 10px; }
+.dev-wrap-row { flex-wrap: wrap; align-items: center; }
+.dev-row label { display: grid; gap: 4px; font-family: var(--font-mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.dev-row input { width: 130px; }
+
+.dev-chip, .dev-go, .dev-link {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  border-radius: 999px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--fg);
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.dev-chip:hover, .dev-link:hover { border-color: color-mix(in oklch, var(--gold) 45%, var(--border)); }
+.dev-chip:disabled, .dev-go:disabled { opacity: .45; cursor: not-allowed; }
+.dev-chip.is-on { background: var(--gold); border-color: var(--gold); color: oklch(0.24 0.04 60); }
+.dev-go { background: var(--accent); border-color: color-mix(in oklch, var(--gold) 30%, var(--accent)); }
+.dev-link { color: var(--gold); }
+
+.dev-select { font-family: var(--font-mono); font-size: 12px; padding: 5px 8px; border-radius: 8px; }
+
+.dev-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.dev-table th {
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 0 10px 8px 0;
+  font-weight: 400;
+}
+.dev-table td { padding: 7px 10px 7px 0; border-top: 1px solid var(--border); }
+.dev-table tr.is-out td { opacity: .45; }
+.dev-table .is-traitor { color: var(--crimson); font-weight: 600; }
+
+.dev-error {
+  border: 1px solid color-mix(in oklch, var(--crimson) 55%, transparent);
+  background: var(--crimson-soft);
+  border-radius: var(--radius);
+  padding: 10px 13px;
+  margin-bottom: 14px;
+  font-size: 13.5px;
+}
+.dev-outcome { margin: 10px 0 0; font-family: var(--font-serif); font-size: 18px; color: var(--gold); }

@@ -251,7 +251,7 @@ async function cmdMission(i: Interaction): Promise<Reply> {
 async function cmdAdvance(i: Interaction): Promise<Reply> {
   const game = await requireGame(i);
   requireHostRole(i, game);
-  const to = (opt(i, "to") ? String(opt(i, "to")) : nextPhase(game.phase)) as Phase | null;
+  const to = (opt(i, "to") ? String(opt(i, "to")) : nextPhase(game)) as Phase | null;
   if (!to) throw new Error("Nothing to advance to.");
   const tieBreakUser = opt(i, "tiebreak") ? String(opt(i, "tiebreak")) : undefined;
   let tieBreak: string | undefined;

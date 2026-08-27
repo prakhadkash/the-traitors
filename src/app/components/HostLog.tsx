@@ -34,14 +34,42 @@ const LABEL: Record<Exclude<Audience, "all">, string> = {
  * the whole story — at a glance the host can see which lines the group can
  * and cannot see, which is the only way to run the game without slipping.
  */
-export function HostLog({ events }: { events: GameEvent[] }) {
+export function HostLog({ events, defaultOpen = false }: {
+  events: GameEvent[];
+  /** Follows the phase until the host opens or closes it themselves. */
+  defaultOpen?: boolean;
+}) {
+  const [override, setOverride] = useState<boolean | null>(null);
   const [filter, setFilter] = useState<Audience>("all");
+  const open = override ?? defaultOpen;
   const shown = events.filter((e) => filter === "all" || audienceOf(e.visibility) === filter);
+
+  if (!open) {
+    return (
+      <section className="card card-flush">
+        <button className="logcollapse" aria-expanded="false" onClick={() => setOverride(true)}>
+          <span><b>Event log</b> — every secret, in the order it was kept</span>
+          <span className="n">
+            {events.length} {events.length === 1 ? "entry" : "entries"} ›
+          </span>
+        </button>
+      </section>
+    );
+  }
 
   return (
     <section className="card card-flush">
       <div className="card-h">
-        <h2>Event log</h2>
+        <h2>
+          <button
+            className="logcollapse"
+            style={{ padding: 0, font: "inherit" }}
+            aria-expanded="true"
+            onClick={() => setOverride(false)}
+          >
+            <b>Event log</b>
+          </button>
+        </h2>
         <div className="logfilter">
           {FILTERS.map(([key, label]) => (
             <button

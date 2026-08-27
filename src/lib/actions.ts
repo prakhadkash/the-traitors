@@ -153,6 +153,69 @@ export async function assignRoles(hostToken: string, traitorCount?: number, trus
 
 /* ------------------------------ missions ------------------------------ */
 
+/**
+ * Hand the mission out.
+ *
+ * The counterpart to recordMission: that one writes down what a mission was
+ * worth once it is over, this one tells the room what the mission *is* while
+ * they can still go and do it. Without it the app knows about missions only
+ * in the past tense, and the host has to brief the task by shouting it.
+ *
+ * The traitors' orders ride on the same call and the same round, but on their
+ * own event, so the visibility column does the keeping-quiet — exactly as it
+ * does for a murder. Leave them empty and everybody simply gets the one brief.
+ */
+export async function briefMission(
+  hostToken: string,
+  args: { title: string; brief: string; traitorBrief?: string | null },
+  trusted = false,
+) {
+  const game = await requireHost(hostToken, trusted);
+  if (game.phase !== "MISSION") throw new Error("Missions are briefed during the mission phase.");
+
+  const title = args.title.trim();
+  const text = args.brief.trim();
+  if (!title) throw new Error("Give the mission a name.");
+  if (!text) throw new Error("Write the brief — this is what the room is told to do.");
+  const secret = args.traitorBrief?.trim() || null;
+
+  const roundId = await currentRoundId(game.id, game.round_no);
+
+  await db.transaction(async (tx) => {
+    // One mission per round. Briefing twice corrects the brief rather than
+    // handing out a second task.
+    const [already] = await tx
+      .select({ id: missions.id })
+      .from(missions)
+      .where(eq(missions.round_id, roundId));
+
+    if (already) {
+      await tx
+        .update(missions)
+        .set({ title, brief: text, traitor_brief: secret })
+        .where(eq(missions.id, already.id));
+    } else {
+      await tx.insert(missions).values({
+        round_id: roundId, title, brief: text, traitor_brief: secret, pot_delta: 0,
+      });
+    }
+
+    await appendEvent(tx, {
+      gameId: game.id, roundNo: game.round_no, type: "MISSION_BRIEFED",
+      visibility: "PUBLIC", payload: { title, brief: text },
+    });
+
+    if (secret) {
+      await appendEvent(tx, {
+        gameId: game.id, roundNo: game.round_no, type: "MISSION_BRIEFED_TRAITORS",
+        visibility: "TRAITORS", payload: { title, brief: secret },
+      });
+    }
+  });
+
+  revalidatePath(`/host/${hostToken}`);
+}
+
 export async function recordMission(
   hostToken: string,
   args: { title: string; potDelta: number; shieldTo?: string | null },
@@ -163,12 +226,26 @@ export async function recordMission(
   const roundId = await currentRoundId(game.id, game.round_no);
 
   await db.transaction(async (tx) => {
-    await tx.insert(missions).values({
-      round_id: roundId,
-      title: args.title,
-      pot_delta: args.potDelta,
-      shield_to: args.shieldTo ?? null,
-    });
+    // A briefed mission already has its row. Fill in what it turned out to be
+    // worth rather than filing a second mission for the same round.
+    const [already] = await tx
+      .select({ id: missions.id })
+      .from(missions)
+      .where(eq(missions.round_id, roundId));
+
+    if (already) {
+      await tx
+        .update(missions)
+        .set({ title: args.title, pot_delta: args.potDelta, shield_to: args.shieldTo ?? null })
+        .where(eq(missions.id, already.id));
+    } else {
+      await tx.insert(missions).values({
+        round_id: roundId,
+        title: args.title,
+        pot_delta: args.potDelta,
+        shield_to: args.shieldTo ?? null,
+      });
+    }
     await tx
       .update(games)
       .set({ pot: sql`${games.pot} + ${args.potDelta}` })
@@ -314,7 +391,7 @@ export async function advancePhase(
   trusted = false,
 ) {
   const game = await requireHost(hostToken, trusted);
-  if (!canAdvance(game.phase, to)) {
+  if (!canAdvance(game, to)) {
     throw new Error(`Can't move from ${game.phase} to ${to}.`);
   }
 

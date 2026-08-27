@@ -13,6 +13,9 @@ export function describeEvent(e: GameEvent, opts?: { selfView?: boolean }): stri
     case "ROLES_ASSIGNED":   return `Roles dealt to ${p.count} players.`;
     case "PHASE_ADVANCED":
       return `Phase moved to ${PHASE_COPY[p.to as Phase]?.label ?? p.to}.`;
+    case "MISSION_BRIEFED":  return `Mission: ${p.title} — ${p.brief}`;
+    case "MISSION_BRIEFED_TRAITORS":
+                             return `Traitors' orders for ${p.title}: ${p.brief}`;
     case "MISSION_COMPLETED":
       return `Mission "${p.title}" added ${p.pot_delta} to the pot.`;
     case "SHIELD_AWARDED":   return "A shield was won.";

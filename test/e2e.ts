@@ -70,8 +70,14 @@ async function main() {
     ok(!ost.timeline.some((e) => e.type === "SHIELD_AWARDED_TO"), "group is not told who holds it");
   }
 
+  head("Round one has no discussion");
+  {
+    let threw = false;
+    await advancePhase(hostToken, "DISCUSSION", undefined, true).catch(() => { threw = true; });
+    ok(threw, "round one refuses a discussion phase");
+  }
+
   head("Round table: votes stay sealed");
-  await advancePhase(hostToken, "DISCUSSION", undefined, true);
   await advancePhase(hostToken, "ROUND_TABLE", undefined, true);
   const scapegoat = faithful[3];
   for (const p of players) {

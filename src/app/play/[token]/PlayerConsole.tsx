@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { uiCastVote, uiSubmitMurder } from "@/lib/ui-actions";
 import type { Result } from "@/lib/ui-actions";
 import { usePolledState } from "@/app/components/usePolledState";
@@ -10,8 +10,6 @@ import {
 import { describeEvent } from "@/lib/describe";
 import type { GameState } from "@/lib/queries";
 import type { GameEvent, Phase, PublicPlayer } from "@/lib/types";
-
-const LOOP: Phase[] = ["MISSION", "DISCUSSION", "ROUND_TABLE", "REVEAL", "NIGHT"];
 
 const PHASE_NAME: Record<Phase, string> = {
   LOBBY: "Before the game",
@@ -48,7 +46,7 @@ function whatFor(phase: Phase, traitor: boolean) {
 }
 
 export function PlayerConsole({ token, initial }: { token: string; initial: GameState }) {
-  const [state] = usePolledState(token, "player", initial);
+  const [state, , refresh] = usePolledState(token, "player", initial);
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
@@ -59,39 +57,75 @@ export function PlayerConsole({ token, initial }: { token: string; initial: Game
   const phase = game.phase as Phase;
   const traitor = me.role === "TRAITOR";
   const iAmOut = me.status !== "ALIVE";
-  const loopIx = LOOP.indexOf(phase);
   const others = roster.filter((p) => p.status === "ALIVE" && p.id !== me.id);
   const allies = roster.filter((p) => p.is_traitor_ally);
 
+  /** Casting a vote should lock the ballot in front of you at once, not when
+      the next push happens to arrive. */
   const run = (fn: () => Promise<Result<unknown>>) => {
     setError(null);
     start(async () => {
       const r = await fn();
-      if (!r.ok) setError(r.message);
+      if (!r.ok) { setError(r.message); return; }
+      await refresh();
     });
   };
 
+  /**
+   * Most phases hand the player a card of their own — a ballot, a brief, a
+   * countdown. The two that don't get a plain one, so the screen is never
+   * silent about what is happening in the room.
+   */
+  const speaksForItself =
+    phase === "MISSION" || phase === "DISCUSSION" || phase === "ROUND_TABLE" ||
+    phase === "REVEAL" || phase === "NIGHT" || (phase === "FINISHED" && Boolean(game.outcome));
+
   const left = <>
-    {!iAmOut && (
-      <div className="card phase-card">
-        <div className="phase-step">
-          {loopIx >= 0 ? `Phase ${loopIx + 1} / 5` : PHASE_NAME[phase]}
+    {iAmOut && <Fate status={me.status} />}
+
+    {/* The mission is the only thing a player is asked to go and *do* in the
+        real world, so it takes the top of the screen and the gold. Everything
+        else on this page is dark; this is the one card that isn't. */}
+    {!iAmOut && phase === "MISSION" && (
+      <div className="card mission-card">
+        <p className="klabel">Your mission</p>
+        {state.mission ? (
+          <>
+            <p className="mission-title">{state.mission.title}</p>
+            <p className="mission-brief">{state.mission.brief}</p>
+
+            {/* Only ever present in a living traitor's payload — the server
+                leaves the field out of everyone else's. */}
+            {state.mission.traitor_brief && (
+              <div className="brief-secret">
+                <LockIcon />
+                <div>
+                  <b>Your orders</b>
+                  <p style={{ whiteSpace: "pre-wrap" }}>{state.mission.traitor_brief}</p>
+                </div>
+              </div>
+            )}
+          </>
+        ) : (
+          <>
+            <p className="mission-title">Awaiting the brief</p>
+            <p className="mission-brief">
+              Run the real-world task with your team to grow the pot. One player secretly
+              holds the shield — nobody knows who.
+            </p>
+          </>
+        )}
+        <div className="mission-foot">
+          <span>Pot at stake</span>
+          <b>{game.pot}</b>
         </div>
-        <p className="phase-name">{PHASE_NAME[phase]}</p>
-        <p className="phase-what">{whatFor(phase, traitor)}</p>
       </div>
     )}
 
-    {iAmOut && <Fate status={me.status} />}
-
-    {!iAmOut && phase === "MISSION" && (
+    {!iAmOut && !speaksForItself && (
       <div className="card">
-        <p className="klabel">This mission</p>
-        <p className="phase-what" style={{ margin: "0 0 12px" }}>
-          Run the real-world task with your team to grow the pot. One player secretly
-          holds the shield — nobody knows who.
-        </p>
-        <div className="note-inline">Pot at stake · <b>{game.pot}</b></div>
+        <p className="klabel">{PHASE_NAME[phase]}</p>
+        <p className="phase-what" style={{ margin: 0 }}>{whatFor(phase, traitor)}</p>
       </div>
     )}
 
@@ -99,7 +133,7 @@ export function PlayerConsole({ token, initial }: { token: string; initial: Game
       <DiscussionCard endsAt={game.discussion_ends_at} />
     )}
 
-    {!iAmOut && me.role && <RoleCard traitor={traitor} allies={allies} />}
+    {!iAmOut && me.role && <IdentityCard traitor={traitor} allies={allies} />}
 
     {!iAmOut && me.has_shield && (
       <div className="card shield-card">
@@ -307,47 +341,111 @@ export function PlayerConsole({ token, initial }: { token: string; initial: Game
 
 /* -------------------------------- pieces ------------------------------- */
 
-function RoleCard({ traitor, allies }: { traitor: boolean; allies: PublicPlayer[] }) {
-  if (!traitor) {
-    return (
-      <div className="card role-card faithful">
-        <div className="role-emblem"><ShieldIcon check /></div>
-        <p className="role-title">You are Faithful</p>
-        <p className="role-sub">
-          Root out every traitor. You do not know anyone&apos;s role — trust is all you
-          have, and it is dangerous.
-        </p>
-      </div>
-    );
-  }
+/** Long enough that a brush of the screen never opens it. */
+const HOLD_MS = 450;
+
+/**
+ * Identity, under a seal.
+ *
+ * Closed, every player's card is the same card: same words, same colours,
+ * same height. That is the whole point — a phone left face-up on a desk, or
+ * glanced at over a shoulder in a queue, gives nothing away, and no traitor
+ * ever has to angle their screen away from the room in a way that is itself
+ * a tell. The role appears only while a thumb is held on it, and goes back
+ * under the moment that thumb lifts.
+ */
+function IdentityCard({ traitor, allies }: { traitor: boolean; allies: PublicPlayer[] }) {
+  const [open, setOpen] = useState(false);
+  const [arming, setArming] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const press = () => {
+    if (open || timer.current) return;
+    setArming(true);
+    timer.current = setTimeout(() => {
+      timer.current = null;
+      setArming(false);
+      setOpen(true);
+    }, HOLD_MS);
+  };
+
+  const release = () => {
+    if (timer.current) { clearTimeout(timer.current); timer.current = null; }
+    setArming(false);
+    setOpen(false);
+  };
+
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+
+  /* The role class is only ever applied while open, so the closed card cannot
+     be told apart by anything on the page — including by reading its markup. */
+  const cls = [
+    "card", "role-card", "id-card",
+    open ? `is-open ${traitor ? "traitor" : "faithful"}` : "",
+    arming ? "is-arming" : "",
+  ].filter(Boolean).join(" ");
 
   return (
-    <div className="card role-card traitor">
-      <div className="role-emblem"><DaggerIcon /></div>
-      <p className="role-title">You are a Traitor</p>
-      <p className="role-sub">
-        Survive until traitors equal the faithful. Blend in. No one else knows — except
-        your allies.
-      </p>
-      <div className="allies">
-        <p className="klabel">
-          Your fellow traitor{allies.length === 1 ? "" : "s"}
-        </p>
-        {allies.length === 0 ? (
-          <p className="role-sub" style={{ margin: 0 }}>You are the last traitor standing.</p>
-        ) : (
-          allies.map((a) => (
-            <div className="ally" key={a.id}>
-              <span className="av">{initials(a.display_name)}</span>
-              <b>{a.display_name}</b>
-              <span className="st">
-                {a.status === "ALIVE" ? "Still in" : a.status.toLowerCase()}
-              </span>
+    <button
+      type="button"
+      className={cls}
+      aria-expanded={open}
+      aria-label="Your identity — press and hold to reveal"
+      onPointerDown={press}
+      onPointerUp={release}
+      onPointerLeave={release}
+      onPointerCancel={release}
+      onBlur={release}
+      onContextMenu={(e) => e.preventDefault()}
+      onKeyDown={(e) => {
+        if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); press(); }
+      }}
+      onKeyUp={(e) => { if (e.key === " " || e.key === "Enter") release(); }}
+    >
+      {open ? (
+        <>
+          <div className="role-emblem">{traitor ? <DaggerIcon /> : <ShieldIcon check />}</div>
+          <p className="role-title">You are {traitor ? "a Traitor" : "Faithful"}</p>
+          <p className="role-sub">
+            {traitor
+              ? "Survive until traitors equal the faithful. Blend in. No one else knows — except your allies."
+              : "Root out every traitor. You do not know anyone's role — trust is all you have, and it is dangerous."}
+          </p>
+
+          {traitor && (
+            <div className="allies">
+              <p className="klabel">
+                Your fellow traitor{allies.length === 1 ? "" : "s"}
+              </p>
+              {allies.length === 0 ? (
+                <p className="role-sub" style={{ margin: 0 }}>You are the last traitor standing.</p>
+              ) : (
+                allies.map((a) => (
+                  <div className="ally" key={a.id}>
+                    <span className="av">{initials(a.display_name)}</span>
+                    <b>{a.display_name}</b>
+                    <span className="st">
+                      {a.status === "ALIVE" ? "Still in" : a.status.toLowerCase()}
+                    </span>
+                  </div>
+                ))
+              )}
             </div>
-          ))
-        )}
-      </div>
-    </div>
+          )}
+          <p className="id-hint">Let go to seal it again</p>
+        </>
+      ) : (
+        <>
+          <div className="id-seal"><Seal /></div>
+          <p className="role-title">Your identity</p>
+          <p className="role-sub">
+            Sealed. Hold this card down to read it — and check who is behind you first.
+          </p>
+          <p className="id-hint">Press and hold</p>
+          <span className="id-fill" />
+        </>
+      )}
+    </button>
   );
 }
 
@@ -395,6 +493,11 @@ function RevealCard({ timeline, round }: { timeline: GameEvent[]; round: number 
   );
 }
 
+/**
+ * The wall of players. Deliberately says nothing about anyone's role: an ally
+ * ring here would hand over, at a glance, exactly what the sealed identity
+ * card is holding back. A traitor reads their allies off that card instead.
+ */
 function Gallery({ roster, meId }: { roster: PublicPlayer[]; meId: string }) {
   const aliveCount = roster.filter((p) => p.status === "ALIVE").length;
   return (
@@ -404,18 +507,13 @@ function Gallery({ roster, meId }: { roster: PublicPlayer[]; meId: string }) {
         {roster.map((p, i) => {
           const dead = p.status !== "ALIVE";
           const isMe = p.id === meId;
-          const ally = Boolean(p.is_traitor_ally);
           const h = 18 + ((i * 13) % 66);
           return (
             <div className={`gt${dead ? ` dead ${p.status}` : ""}`} key={p.id}>
               <div
                 className="gt-ph"
                 style={{
-                  boxShadow: isMe
-                    ? "inset 0 0 0 2px var(--gold)"
-                    : ally
-                    ? "inset 0 0 0 2px var(--accent)"
-                    : undefined,
+                  boxShadow: isMe ? "inset 0 0 0 2px var(--gold)" : undefined,
                   background: `linear-gradient(160deg, oklch(0.36 0.09 ${h}), oklch(0.17 0.03 ${h}))`,
                 }}
               >
@@ -428,8 +526,6 @@ function Gallery({ roster, meId }: { roster: PublicPlayer[]; meId: string }) {
                 )}
                 {isMe ? (
                   <span className="gt-tag you">You</span>
-                ) : ally ? (
-                  <span className="gt-tag ally">Ally</span>
                 ) : dead ? (
                   <span className="gt-tag out">{p.status.toLowerCase()}</span>
                 ) : null}
